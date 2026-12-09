@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useOptionalCart } from "@/hooks/useCart";
 import { ApiError, fetchProduct } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import type { Product } from "@/types/api";
@@ -21,15 +22,20 @@ export interface ProductDetailViewProps {
 
 export function ProductDetailView({
   productId,
-  cartQuantity = 0,
+  cartQuantity,
   onAddToCart,
 }: ProductDetailViewProps) {
+  const cart = useOptionalCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState<number>(0);
+
+  const resolvedCartQuantity =
+    cartQuantity ?? (product ? cart?.getItemQuantity(product.id) : undefined) ?? 0;
+  const resolvedAddToCart = onAddToCart ?? cart?.addToCart;
 
   useEffect(() => {
     let active = true;
@@ -112,7 +118,7 @@ export function ProductDetailView({
     );
   }
 
-  const remainingStock = Math.max(0, product.stock - cartQuantity);
+  const remainingStock = Math.max(0, product.stock - resolvedCartQuantity);
   const isOutOfStock = product.stock <= 0;
   const isMaxInCart = !isOutOfStock && remainingStock <= 0;
   const effectiveQuantity = Math.min(quantity, Math.max(1, remainingStock));
@@ -176,7 +182,7 @@ export function ProductDetailView({
                 size="lg"
                 className="flex-1"
                 disabled={isOutOfStock || isMaxInCart}
-                onClick={() => onAddToCart?.(product, effectiveQuantity)}
+                onClick={() => resolvedAddToCart?.(product, effectiveQuantity)}
               >
                 {isOutOfStock
                   ? "Stok habis"
@@ -186,11 +192,11 @@ export function ProductDetailView({
               </Button>
             </div>
 
-            {cartQuantity > 0 && !isOutOfStock ? (
+            {resolvedCartQuantity > 0 && !isOutOfStock ? (
               <p className="text-xs text-fg-muted">
                 {isMaxInCart
                   ? `Semua stok tersedia (${product.stock}) sudah ada di keranjang Anda.`
-                  : `${cartQuantity} item sudah di keranjang. Bisa tambah maksimal ${remainingStock} lagi.`}
+                  : `${resolvedCartQuantity} item sudah di keranjang. Bisa tambah maksimal ${remainingStock} lagi.`}
               </p>
             ) : null}
           </div>

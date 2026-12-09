@@ -8,6 +8,7 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CatalogSkeleton } from "@/features/catalog/CatalogSkeleton";
 import { ProductCard } from "@/features/catalog/ProductCard";
+import { useOptionalCart } from "@/hooks/useCart";
 import { useDebounce } from "@/hooks/useDebounce";
 import { ApiError, fetchCategories, fetchProducts } from "@/lib/api";
 import type { Category, Product } from "@/types/api";
@@ -21,6 +22,9 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const cart = useOptionalCart();
+  const resolvedGetCartQuantity = getCartQuantity ?? cart?.getItemQuantity;
+  const resolvedAddToCart = onAddToCart ?? cart?.addToCart;
 
   const urlSearch = searchParams.get("search") ?? "";
   const urlCategory = searchParams.get("category") ?? "";
@@ -206,8 +210,8 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
               <ProductCard
                 key={product.id}
                 product={product}
-                cartQuantity={getCartQuantity ? getCartQuantity(product.id) : 0}
-                onAddToCart={onAddToCart}
+                cartQuantity={resolvedGetCartQuantity ? resolvedGetCartQuantity(product.id) : 0}
+                onAddToCart={resolvedAddToCart}
               />
             ))}
           </div>

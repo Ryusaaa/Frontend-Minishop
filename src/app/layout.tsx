@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { CartProvider } from "@/features/cart/CartContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,7 +24,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="id" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-bg text-fg">{children}</body>
+      <body className="flex min-h-full flex-col bg-bg text-fg">
+        <CartProvider>{children}</CartProvider>
+      </body>
     </html>
   );
 }
