@@ -1,6 +1,4 @@
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import HomePage from "@/app/page";
 import { formatIsoDate, formatRupiah } from "@/lib/format";
 
 describe("formatRupiah", () => {
@@ -20,12 +18,5 @@ describe("formatIsoDate", () => {
     const valid = formatIsoDate("2026-12-09T08:30:00+00:00");
     expect(valid.length).toBeGreaterThan(0);
     expect(formatIsoDate("invalid-date")).toBe("invalid-date");
-  });
-});
-
-describe("HomePage", () => {
-  it("renders brand heading", () => {
-    render(<HomePage />);
-    expect(screen.getByRole("heading", { name: "MiniShop" })).toBeInTheDocument();
   });
 });

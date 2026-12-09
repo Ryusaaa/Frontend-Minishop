@@ -8,6 +8,9 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     globals: true,
+    pool: "threads",
+    isolate: false,
+    maxWorkers: 1,
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
