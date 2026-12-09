@@ -1,4 +1,11 @@
-import type { Category, CheckoutPayload, Order, Product, ProductPayload } from "@/types/api";
+import type {
+  Category,
+  CategoryPayload,
+  CheckoutPayload,
+  Order,
+  Product,
+  ProductPayload,
+} from "@/types/api";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -92,6 +99,26 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
 
 export async function fetchCategories(): Promise<Category[]> {
   return apiRequest<Category[]>("/categories");
+}
+
+export async function createAdminCategory(payload: CategoryPayload): Promise<Category> {
+  return apiRequest<Category>("/admin/categories", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminCategory(id: number, payload: CategoryPayload): Promise<Category> {
+  return apiRequest<Category>(`/admin/categories/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAdminCategory(id: number): Promise<{ deleted: boolean }> {
+  return apiRequest<{ deleted: boolean }>(`/admin/categories/${id}`, {
+    method: "DELETE",
+  });
 }
 
 export async function fetchProducts(params?: {

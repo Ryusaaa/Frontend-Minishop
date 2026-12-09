@@ -29,11 +29,18 @@ describe("App shell pages", () => {
       </AdminShell>,
     );
     expect(screen.getAllByRole("link", { name: "Produk" })[0]).toHaveAttribute("href", "/admin");
+    expect(screen.getAllByRole("link", { name: "Kategori" })[0]).toHaveAttribute(
+      "href",
+      "/admin?tab=categories",
+    );
     expect(screen.getAllByRole("link", { name: "Order" })[0]).toHaveAttribute(
       "href",
       "/admin?tab=orders",
     );
-    expect(screen.getByRole("link", { name: "Kembali ke Toko" })).toHaveAttribute("href", "/");
+    expect(screen.getAllByRole("link", { name: "Kembali ke Toko" })[0]).toHaveAttribute(
+      "href",
+      "/",
+    );
     expect(screen.queryByRole("button", { name: /Buka keranjang/i })).not.toBeInTheDocument();
   });
 });

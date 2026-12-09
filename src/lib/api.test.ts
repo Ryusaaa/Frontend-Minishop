@@ -3,8 +3,10 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   ApiError,
+  createAdminCategory,
   createAdminProduct,
   createOrder,
+  deleteAdminCategory,
   deleteAdminProduct,
   fetchAdminOrder,
   fetchAdminOrders,
@@ -12,6 +14,7 @@ import {
   fetchProduct,
   fetchProducts,
   getApiBaseUrl,
+  updateAdminCategory,
   updateAdminProduct,
   uploadAdminProductImage,
 } from "@/lib/api";
@@ -21,6 +24,11 @@ const BASE = "http://localhost:8000/api";
 
 const server = setupServer(
   http.get(`${BASE}/categories`, () => HttpResponse.json({ data: mockCategories })),
+  http.post(`${BASE}/admin/categories`, () =>
+    HttpResponse.json({ data: mockCategories[0] }, { status: 201 }),
+  ),
+  http.put(`${BASE}/admin/categories/:id`, () => HttpResponse.json({ data: mockCategories[0] })),
+  http.delete(`${BASE}/admin/categories/:id`, () => HttpResponse.json({ data: { deleted: true } })),
   http.get(`${BASE}/products`, ({ request }) => {
     const url = new URL(request.url);
     const search = url.searchParams.get("search") ?? "";
@@ -68,6 +76,15 @@ describe("api client", () => {
   it("fetches categories, products with query params, product detail, and admin resources", async () => {
     const categories = await fetchCategories();
     expect(categories).toHaveLength(3);
+
+    const createdCategory = await createAdminCategory({ name: "Elektronik" });
+    expect(createdCategory.id).toBe(1);
+
+    const updatedCategory = await updateAdminCategory(1, { name: "Elektronik" });
+    expect(updatedCategory.id).toBe(1);
+
+    const deletedCategory = await deleteAdminCategory(1);
+    expect(deletedCategory.deleted).toBe(true);
 
     const filtered = await fetchProducts({ search: "headphone", category: "elektronik" });
     expect(filtered).toHaveLength(1);

@@ -68,6 +68,9 @@ Base URL: `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api`).
 | `GET`    | `/products?search=&category=` | Daftar produk terbaru | Response `200`: `{ "data": [{ "id": 1, "name": "...", "price": 1450000, "stock": 12 }] }`                                                                                                                    |
 | `GET`    | `/products/{id}`              | Detail produk         | Response `200`: `{ "data": { "id": 1, "name": "...", "description": "..." } }`                                                                                                                               |
 | `POST`   | `/orders`                     | Checkout order        | Request: `{ "customer_name": "Budi", "customer_email": "budi@example.com", "items": [{ "product_id": 1, "quantity": 2 }] }` -> Response `201`: `{ "data": { "order_number": "ORD-...", "total": 2900000 } }` |
+| `POST`   | `/admin/categories`           | Tambah kategori       | Request: `{ "name": "Audio Studio", "slug": "audio-studio" }` -> Response `201`                                                                                                                              |
+| `PUT`    | `/admin/categories/{id}`      | Ubah kategori         | Request body sama dengan `POST /admin/categories` -> Response `200`                                                                                                                                          |
+| `DELETE` | `/admin/categories/{id}`      | Hapus kategori        | Response `200`: `{ "data": { "deleted": true } }` (ditolak `422` jika masih ada produk)                                                                                                                      |
 | `POST`   | `/admin/products`             | Tambah produk         | Request: `{ "category_id": 1, "name": "...", "description": "...", "price": 345000, "image_url": "https://...", "stock": 10 }` -> Response `201`                                                             |
 | `PUT`    | `/admin/products/{id}`        | Ubah produk           | Request body sama dengan `POST /admin/products` -> Response `200`                                                                                                                                            |
 | `DELETE` | `/admin/products/{id}`        | Hapus produk          | Response `200`: `{ "data": { "deleted": true } }`                                                                                                                                                            |
@@ -90,7 +93,7 @@ src/
     layout/                 SiteHeader (navbar user), AdminShell (sidebar admin)
     ui/                     Button, Input, Chip, Badge, Modal, Drawer, Skeleton, EmptyState, QuantityStepper, Toast
   features/
-    admin/                  AdminDashboardView, AdminProductsView, ProductFormModal, DeleteProductModal, AdminOrdersView, AdminOrderDetailView
+    admin/                  AdminDashboardView, AdminProductsView, ProductFormModal, DeleteProductModal, AdminCategoriesView, CategoryFormModal, DeleteCategoryModal, AdminOrdersView, AdminOrderDetailView
     cart/                   cartReducer, CartContext, CartDrawer
     catalog/                CatalogView, CatalogSkeleton, ProductCard, ProductDetailView
     checkout/               CheckoutView
@@ -107,7 +110,7 @@ docs/
 2. **Stok Real-Time & Animasi Keranjang**: Saat user menambah produk ke keranjang dari katalog maupun halaman detail (`/products/[id]`), stok tersisa pada kartu/detail langsung berkurang secara real-time (`stock - cartQuantity`), diikuti animasi ikon terbang ke tombol keranjang header, animasi bump badge, serta notifikasi singkat.
 3. **Keranjang (`CartDrawer`)**: Dibuka dari header toko, menyimpan state di `localStorage` secara aman terhadap hydration SSR, menghitung subtotal dan total otomatis, dan menonaktifkan penambahan saat batas stok tercapai.
 4. **Checkout (`/checkout`)**: Form nama dan email bertanda wajib `*` dengan validasi klien & server, mengirim ke `POST /api/orders`, menyinkronkan keranjang bila server mengembalikan error stok `422` per item, serta menampilkan halaman konfirmasi dengan animasi ceklis berhasil lalu mengosongkan keranjang.
-5. **Admin (`/admin`)**: Diakses melalui tombol khusus **Halaman Admin** di navbar toko dan tampil dengan sidebar admin terpisah (**Produk**, **Order**, serta tombol **Kembali ke Toko**). Form tambah/edit produk menandai kolom wajib `*`, memformat input harga Rupiah (`1.450.000`) secara langsung, mendukung input gambar via **URL** atau **Upload File**, serta menampilkan animasi ceklis berhasil saat produk disimpan.
+5. **Admin (`/admin`)**: Diakses melalui tombol khusus **Halaman Admin** di navbar toko dan tampil dengan sidebar admin sticky terpisah (**Produk**, **Kategori**, **Order**, serta tombol **Kembali ke Toko** yang selalu terlihat). Tab Produk memakai paginasi 5 produk per halaman, modal form responsif 2 kolom dengan pratinjau kartu produk langsung, tanda wajib `*`, pemformatan harga Rupiah (`1.450.000`), pilihan input gambar via **URL** atau **Upload File**, serta animasi ceklis berhasil; tab Kategori menyediakan CRUD kategori lengkap.
 
 ## Keputusan Desain & UX
 

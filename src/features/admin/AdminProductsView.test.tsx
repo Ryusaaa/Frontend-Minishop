@@ -7,6 +7,7 @@ import { AdminDashboardView } from "@/features/admin/AdminDashboardView";
 import { AdminProductsView } from "@/features/admin/AdminProductsView";
 import { mockCategories, mockOrder, mockProducts } from "@/test/fixtures";
 import { navigationState, resetNavigationMock } from "@/test/navigation";
+import type { Product } from "@/types/api";
 
 const BASE = "http://localhost:8000/api";
 
@@ -96,6 +97,39 @@ describe("AdminProductsView", () => {
     resetNavigationMock("/admin", "tab=orders");
     render(<AdminDashboardView />);
     expect(await screen.findByText("ORD-20261209-AB12CD")).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole("tab", { name: "Kategori" })[0] as HTMLElement);
+    expect(navigationState.replace).toHaveBeenCalledWith("/admin?tab=categories", {
+      scroll: false,
+    });
+  });
+
+  it("paginates products at 5 items per page", async () => {
+    const user = userEvent.setup();
+    const sevenProducts: Product[] = Array.from({ length: 7 }).map((_, index) => ({
+      ...(mockProducts[0] as Product),
+      id: index + 1,
+      name: `Produk Halaman ${index + 1}`,
+    }));
+
+    server.use(http.get(`${BASE}/products`, () => HttpResponse.json({ data: sevenProducts })));
+
+    render(<AdminProductsView />);
+
+    expect(await screen.findByText("Produk Halaman 1")).toBeInTheDocument();
+    expect(screen.getByText("Produk Halaman 5")).toBeInTheDocument();
+    expect(screen.queryByText("Produk Halaman 6")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Halaman sebelumnya" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
+
+    expect(screen.getByText("Produk Halaman 6")).toBeInTheDocument();
+    expect(screen.getByText("Produk Halaman 7")).toBeInTheDocument();
+    expect(screen.queryByText("Produk Halaman 1")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Halaman berikutnya" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Halaman sebelumnya" }));
+    expect(screen.getByText("Produk Halaman 1")).toBeInTheDocument();
   });
 
   it("formats price as Rupiah, supports image file upload, and surfaces 422 errors", async () => {

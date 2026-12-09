@@ -43,7 +43,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -54,9 +54,9 @@ export function Modal({
         onClick={onClose}
       />
       <div
-        className={`animate-pop-in relative z-10 w-full ${maxWidthClassName} rounded-[8px] border border-border bg-surface p-6`}
+        className={`animate-pop-in relative z-10 flex max-h-[calc(100vh-1.5rem)] w-full flex-col sm:max-h-[calc(100vh-2rem)] ${maxWidthClassName} rounded-[8px] border border-border bg-surface`}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
           <h2 id={titleId} className="text-base font-semibold text-fg">
             {title}
           </h2>
@@ -69,7 +69,7 @@ export function Modal({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">{children}</div>
       </div>
     </div>
   );

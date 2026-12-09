@@ -5,12 +5,12 @@
 Aplikasi menggunakan arsitektur feature-first di atas Next.js App Router:
 
 - `src/app`: Entrypoint rute tipis (`HomePage`, `ProductDetailPage`, `CheckoutPage`, `AdminPage`, `AdminOrderDetailPage`, `NotFoundPage`). Rute yang membaca `useSearchParams()` dibungkus `<Suspense>` agar kompatibel dengan pre-rendering produksi Next.js.
-- `src/components/layout`: Memisahkan navigasi toko (`SiteHeader` dengan link katalog, tombol langsung **Halaman Admin**, dan tombol **Keranjang**) dari layout admin (`AdminShell` dengan sidebar kiri **Produk**, **Order**, dan tombol **Kembali ke Toko**).
+- `src/components/layout`: Memisahkan navigasi toko (`SiteHeader` dengan link katalog, tombol langsung **Halaman Admin**, dan tombol **Keranjang**) dari layout admin (`AdminShell` dengan sidebar kiri sticky setinggi viewport untuk **Produk**, **Kategori**, **Order**, dan tombol **Kembali ke Toko**).
 - `src/components/ui`: Primitif antarmuka reusable (`Button`, `Input` dengan penanda wajib `*`, `Chip`, `Badge`, `Modal`, `Drawer`, `Skeleton`, `EmptyState`, `QuantityStepper`, `Toast`) yang aksesibel (`aria-modal`, `Escape` handler, `role="alert"`, `focus-visible`) dan menghormati `prefers-reduced-motion`.
 - `src/features/catalog`: Pencarian ter-debounce 300 ms, filter kategori tersinkron URL, kartu produk 4:5 dengan pengurangan stok real-time (`stock - cartQuantity`), dan halaman detail produk.
 - `src/features/cart`: Reducer murni (`cartReducer.ts`), provider hydration-safe (`CartContext.tsx`) dengan motion particle terbang ke tombol keranjang header & animasi bump badge, serta drawer kanan (`CartDrawer.tsx`).
 - `src/features/checkout`: Validasi input pelanggan bertanda `*`, pengiriman checkout, penanganan error stok per item dengan sinkronisasi ulang stok keranjang, dan layar konfirmasi order dengan animasi ceklis.
-- `src/features/admin`: Sidebar admin untuk manajemen produk (tabel, modal tambah/edit dengan pemformatan input Rupiah live, pilihan sumber gambar via URL atau upload file multipart, penanda wajib `*`, animasi ceklis berhasil, dan modal konfirmasi hapus) serta manajemen order (daftar dan halaman detail).
+- `src/features/admin`: Tab manajemen produk (tabel dengan paginasi 5 item per halaman, modal tambah/edit responsif 2 kolom dengan pratinjau kartu produk langsung, pemformatan input Rupiah live, pilihan sumber gambar via URL atau upload file multipart, penanda wajib `*`, animasi ceklis berhasil, dan modal konfirmasi hapus), manajemen kategori (CRUD penuh dengan proteksi hapus bila kategori masih dipakai), serta manajemen order (daftar dan halaman detail).
 - `src/lib`: API client bertipe (`api.ts`) dan formatter `Intl` / pemformat ribuan Rupiah (`format.ts`).
 - `src/hooks`: Hook reusable `useDebounce` dan `useCart`.
 

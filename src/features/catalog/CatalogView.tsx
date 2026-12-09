@@ -138,7 +138,8 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
             aria-hidden="true"
           />
           <input
-            type="search"
+            type="text"
+            inputMode="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Cari nama produk..."
