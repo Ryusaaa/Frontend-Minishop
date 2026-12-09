@@ -75,9 +75,9 @@ docs/
 
 1. **Katalog (`/`)**: Pencarian nama produk dengan debounce 300 ms dan filter chip kategori tersinkron ke URL (`?search=...&category=...`), dilengkapi skeleton loading, empty state, dan error state dengan tombol coba lagi.
 2. **Detail Produk (`/products/[id]`)**: Menampilkan gambar rasio 4:5, deskripsi, harga Rupiah, status stok, dan stepper jumlah yang dibatasi sisa stok tersedia.
-3. **Keranjang (`CartDrawer`)**: Dibuka dari header, menyimpan state di `localStorage` secara aman terhadap hydration SSR, menghitung subtotal dan total otomatis, serta membatasi penambahan saat stok tercapai.
+3. **Keranjang (`CartDrawer`)**: Dibuka dari header, menyimpan state di `localStorage` secara aman terhadap hydration SSR, menghitung subtotal dan total otomatis, membatasi penambahan saat stok tercapai, serta menampilkan motion animation (ikon terbang ke header & bump badge) saat item ditambahkan.
 4. **Checkout (`/checkout`)**: Validasi form nama dan email, mengirim ke `POST /api/orders`, menyinkronkan keranjang bila server mengembalikan error stok 422 per item, serta menampilkan ringkasan order berhasil dan mengosongkan keranjang.
-5. **Admin (`/admin`)**: Tab Produk (tabel CRUD dengan modal form validasi server dan modal konfirmasi hapus) dan tab Order (daftar order serta halaman detail `/admin/orders/[id]`).
+5. **Admin (`/admin`)**: Dapat diakses langsung dari tombol khusus **Halaman Admin** di header. Tab Produk menyediakan tabel CRUD (form dengan pemformatan harga Rupiah otomatis dan opsi input gambar via URL atau upload file ke backend) serta modal konfirmasi hapus, dan tab Order menyediakan daftar serta halaman detail `/admin/orders/[id]`.
 
 ## Keputusan Desain & UX
 

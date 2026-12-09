@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Link2, Upload } from "lucide-react";
+import Image from "next/image";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
-import { ApiError } from "@/lib/api";
+import { ApiError, uploadAdminProductImage } from "@/lib/api";
+import { extractDigits, formatDigitsWithDots } from "@/lib/format";
 import type { Category, Product, ProductPayload } from "@/types/api";
 
 export interface ProductFormModalProps {
@@ -25,13 +28,24 @@ interface ProductFieldErrors {
   general?: string;
 }
 
+type ImageInputMode = "url" | "upload";
+
+function isValidUrl(value: string): boolean {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function getInitialValues(product: Product | null | undefined, categories: Category[]) {
   if (product) {
     return {
       categoryId: String(product.category_id),
       name: product.name,
       description: product.description,
-      price: String(product.price),
+      price: formatDigitsWithDots(String(product.price)),
       imageUrl: product.image_url,
       stock: String(product.stock),
     };
@@ -57,13 +71,45 @@ export function ProductFormModal({
   const [categoryId, setCategoryId] = useState<string>(initial.categoryId);
   const [name, setName] = useState<string>(initial.name);
   const [description, setDescription] = useState<string>(initial.description);
-  const [price, setPrice] = useState<string>(initial.price);
+  const [priceFormatted, setPriceFormatted] = useState<string>(initial.price);
+  const [imageMode, setImageMode] = useState<ImageInputMode>("url");
   const [imageUrl, setImageUrl] = useState<string>(initial.imageUrl);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState<boolean>(false);
   const [stock, setStock] = useState<string>(initial.stock);
   const [errors, setErrors] = useState<ProductFieldErrors>({});
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const isEditing = Boolean(initialProduct);
+
+  const handlePriceChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setPriceFormatted(formatDigitsWithDots(event.target.value));
+  };
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    setUploadingImage(true);
+    setErrors((prev) => ({ ...prev, image_url: undefined }));
+
+    try {
+      const result = await uploadAdminProductImage(file);
+      setImageUrl(result.url);
+      setUploadedFileName(file.name);
+    } catch (error) {
+      const message =
+        error instanceof ApiError
+          ? (error.getFieldError("image") ?? error.message)
+          : "Gagal mengunggah gambar.";
+      setErrors((prev) => ({ ...prev, image_url: message }));
+      setUploadedFileName(null);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const validateClient = (): ProductFieldErrors | null => {
     const next: ProductFieldErrors = {};
@@ -76,18 +122,20 @@ export function ProductFormModal({
     if (description.trim() === "") {
       next.description = "Deskripsi wajib diisi.";
     }
-    const parsedPrice = Number(price);
-    if (price.trim() === "" || !Number.isInteger(parsedPrice) || parsedPrice < 0) {
+    const priceDigits = extractDigits(priceFormatted);
+    const parsedPrice = Number(priceDigits);
+    if (priceDigits === "" || !Number.isInteger(parsedPrice) || parsedPrice < 0) {
       next.price = "Harga harus berupa bilangan bulat minimal 0.";
     }
     const parsedStock = Number(stock);
     if (stock.trim() === "" || !Number.isInteger(parsedStock) || parsedStock < 0) {
       next.stock = "Stok harus berupa bilangan bulat minimal 0.";
     }
-    try {
-      new URL(imageUrl.trim());
-    } catch {
-      next.image_url = "Masukkan URL gambar yang valid.";
+    if (!isValidUrl(imageUrl.trim())) {
+      next.image_url =
+        imageMode === "upload"
+          ? "Unggah file gambar produk terlebih dahulu."
+          : "Masukkan URL gambar yang valid.";
     }
 
     return Object.keys(next).length > 0 ? next : null;
@@ -105,12 +153,13 @@ export function ProductFormModal({
     setErrors({});
 
     try {
+      const parsedPrice = Number(extractDigits(priceFormatted));
       await onSubmit(
         {
           category_id: Number(categoryId),
           name: name.trim(),
           description: description.trim(),
-          price: Number(price),
+          price: parsedPrice,
           image_url: imageUrl.trim(),
           stock: Number(stock),
         },
@@ -135,6 +184,8 @@ export function ProductFormModal({
       setSubmitting(false);
     }
   };
+
+  const showPreview = isValidUrl(imageUrl.trim());
 
   return (
     <Modal
@@ -191,17 +242,37 @@ export function ProductFormModal({
         />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            id="product_price"
-            name="price"
-            type="number"
-            min={0}
-            label="Harga (Rupiah)"
-            value={price}
-            onChange={(event) => setPrice(event.target.value)}
-            error={errors.price}
-            placeholder="345000"
-          />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="product_price" className="text-sm font-semibold text-fg">
+              Harga (Rupiah)
+            </label>
+            <div
+              className={`flex h-10 items-center overflow-hidden rounded-[6px] border bg-surface focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${
+                errors.price ? "border-danger" : "border-border hover:border-border-strong"
+              }`}
+            >
+              <span className="flex h-full items-center border-r border-border bg-surface-muted px-3 font-mono text-xs font-semibold text-fg-muted">
+                Rp
+              </span>
+              <input
+                id="product_price"
+                name="price"
+                type="text"
+                inputMode="numeric"
+                value={priceFormatted}
+                onChange={handlePriceChange}
+                aria-invalid={errors.price ? true : undefined}
+                placeholder="345.000"
+                className="h-full w-full bg-transparent px-3 font-mono text-sm text-fg placeholder:text-fg-muted focus:outline-none"
+              />
+            </div>
+            {errors.price ? (
+              <p className="text-xs text-danger" role="alert">
+                {errors.price}
+              </p>
+            ) : null}
+          </div>
+
           <Input
             id="product_stock"
             name="stock"
@@ -215,16 +286,98 @@ export function ProductFormModal({
           />
         </div>
 
-        <Input
-          id="product_image_url"
-          name="image_url"
-          type="url"
-          label="URL Gambar"
-          value={imageUrl}
-          onChange={(event) => setImageUrl(event.target.value)}
-          error={errors.image_url}
-          placeholder="https://..."
-        />
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-fg">Gambar Produk</span>
+            <div role="group" aria-label="Metode input gambar" className="inline-flex gap-1.5">
+              <button
+                type="button"
+                aria-pressed={imageMode === "url"}
+                onClick={() => setImageMode("url")}
+                className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none ${
+                  imageMode === "url"
+                    ? "border-accent bg-accent text-white"
+                    : "border-border bg-surface text-fg-muted hover:text-fg"
+                }`}
+              >
+                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>URL Gambar</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={imageMode === "upload"}
+                onClick={() => setImageMode("upload")}
+                className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none ${
+                  imageMode === "upload"
+                    ? "border-accent bg-accent text-white"
+                    : "border-border bg-surface text-fg-muted hover:text-fg"
+                }`}
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Upload File</span>
+              </button>
+            </div>
+          </div>
+
+          {imageMode === "url" ? (
+            <Input
+              id="product_image_url"
+              name="image_url"
+              type="url"
+              aria-label="URL Gambar"
+              value={imageUrl}
+              onChange={(event) => setImageUrl(event.target.value)}
+              error={errors.image_url}
+              placeholder="https://..."
+            />
+          ) : (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="product_image_file"
+                className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[6px] border border-dashed px-4 py-4 text-center transition-colors duration-150 hover:bg-surface-muted/60 motion-reduce:transition-none ${
+                  errors.image_url ? "border-danger" : "border-border-strong"
+                }`}
+              >
+                <Upload className="h-5 w-5 text-fg-muted" aria-hidden="true" />
+                <span className="text-xs font-semibold text-fg">
+                  {uploadingImage
+                    ? "Mengunggah gambar..."
+                    : uploadedFileName
+                      ? `File terpilih: ${uploadedFileName}`
+                      : "Pilih file gambar (JPG, PNG, WEBP, maks. 2 MB)"}
+                </span>
+                <input
+                  id="product_image_file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileChange}
+                  disabled={uploadingImage}
+                  className="sr-only"
+                />
+              </label>
+              {errors.image_url ? (
+                <p className="text-xs text-danger" role="alert">
+                  {errors.image_url}
+                </p>
+              ) : null}
+            </div>
+          )}
+
+          {showPreview ? (
+            <div className="flex items-center gap-3 rounded-[6px] border border-border bg-surface-muted/40 p-2">
+              <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-[4px] border border-border bg-surface">
+                <Image
+                  src={imageUrl.trim()}
+                  alt="Pratinjau gambar produk"
+                  fill
+                  sizes="40px"
+                  className="object-cover"
+                />
+              </div>
+              <span className="truncate text-xs text-fg-muted">{imageUrl.trim()}</span>
+            </div>
+          ) : null}
+        </div>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="product_description" className="text-sm font-semibold text-fg">
@@ -248,10 +401,10 @@ export function ProductFormModal({
         </div>
 
         <div className="flex justify-end gap-2 border-t border-border pt-4">
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
+          <Button variant="secondary" onClick={onClose} disabled={submitting || uploadingImage}>
             Batal
           </Button>
-          <Button type="submit" disabled={submitting}>
+          <Button type="submit" disabled={submitting || uploadingImage}>
             {submitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Simpan Produk"}
           </Button>
         </div>

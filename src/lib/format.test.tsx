@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatIsoDate, formatRupiah } from "@/lib/format";
+import { extractDigits, formatDigitsWithDots, formatIsoDate, formatRupiah } from "@/lib/format";
 
 describe("formatRupiah", () => {
   it("formats integer amounts as IDR currency", () => {
@@ -10,6 +10,15 @@ describe("formatRupiah", () => {
   it("formats zero rupiah", () => {
     const formatted = formatRupiah(0).replace(/\u00a0/g, " ");
     expect(formatted).toBe("Rp 0");
+  });
+});
+
+describe("formatDigitsWithDots", () => {
+  it("formats numeric strings with Indonesian thousand separators", () => {
+    expect(extractDigits("Rp 1.450.000")).toBe("1450000");
+    expect(formatDigitsWithDots("1450000")).toBe("1.450.000");
+    expect(formatDigitsWithDots("0025000")).toBe("25.000");
+    expect(formatDigitsWithDots("abc")).toBe("");
   });
 });
 

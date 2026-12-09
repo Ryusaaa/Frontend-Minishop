@@ -13,6 +13,7 @@ import {
   fetchProducts,
   getApiBaseUrl,
   updateAdminProduct,
+  uploadAdminProductImage,
 } from "@/lib/api";
 import { mockCategories, mockOrder, mockProducts } from "@/test/fixtures";
 
@@ -45,6 +46,12 @@ const server = setupServer(
   ),
   http.put(`${BASE}/admin/products/:id`, () => HttpResponse.json({ data: mockProducts[0] })),
   http.delete(`${BASE}/admin/products/:id`, () => HttpResponse.json({ data: { deleted: true } })),
+  http.post(`${BASE}/admin/uploads/image`, () =>
+    HttpResponse.json(
+      { data: { url: "http://localhost:8000/storage/products/lamp.webp" } },
+      { status: 201 },
+    ),
+  ),
   http.get(`${BASE}/admin/orders`, () => HttpResponse.json({ data: [mockOrder] })),
   http.get(`${BASE}/admin/orders/:id`, () => HttpResponse.json({ data: mockOrder })),
 );
@@ -100,6 +107,10 @@ describe("api client", () => {
 
     const deleted = await deleteAdminProduct(1);
     expect(deleted.deleted).toBe(true);
+
+    const file = new File(["img"], "lamp.webp", { type: "image/webp" });
+    const uploaded = await uploadAdminProductImage(file);
+    expect(uploaded.url).toBe("http://localhost:8000/storage/products/lamp.webp");
 
     const orders = await fetchAdminOrders();
     expect(orders).toHaveLength(1);

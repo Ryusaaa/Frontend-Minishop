@@ -7,9 +7,9 @@ Aplikasi menggunakan arsitektur feature-first di atas Next.js App Router:
 - `src/app`: Entrypoint rute tipis yang merender komponen halaman (`HomePage`, `ProductDetailPage`, `CheckoutPage`, `AdminPage`, `AdminOrderDetailPage`, `NotFoundPage`). Rute yang membaca `useSearchParams()` dibungkus `<Suspense>` agar compatible dengan pre-rendering produksi Next.js.
 - `src/components/ui`: Primitif antarmuka reusable (`Button`, `Input`, `Chip`, `Badge`, `Modal`, `Drawer`, `Skeleton`, `EmptyState`, `QuantityStepper`, `Toast`) dengan fokus aksesibilitas (`aria-modal`, `Escape` handler, `role="alert"`, `focus-visible`).
 - `src/features/catalog`: Pencarian ter-debounce 300 ms, filter kategori tersinkron URL, kartu produk 4:5, dan halaman detail produk.
-- `src/features/cart`: Reducer murni (`cartReducer.ts`), provider hydration-safe (`CartContext.tsx`), serta drawer kanan (`CartDrawer.tsx`).
+- `src/features/cart`: Reducer murni (`cartReducer.ts`), provider hydration-safe (`CartContext.tsx`) dengan motion particle terbang ke tombol keranjang header & animasi bump badge (`prefers-reduced-motion` respected), serta drawer kanan (`CartDrawer.tsx`).
 - `src/features/checkout`: Validasi input pelanggan, pengiriman checkout, penanganan error stok per item dengan sinkronisasi ulang stok keranjang, dan layar konfirmasi order.
-- `src/features/admin`: Tab manajemen produk (tabel, modal tambah/edit dengan error 422 per field, modal konfirmasi hapus) dan manajemen order (daftar dan halaman detail).
+- `src/features/admin`: Tab manajemen produk (tabel, modal tambah/edit dengan pemformatan input Rupiah live, pilihan sumber gambar via URL atau upload file multipart, error 422 per field, serta modal konfirmasi hapus) dan manajemen order (daftar dan halaman detail).
 - `src/lib`: API client bertipe (`api.ts`) dan formatter `Intl` (`format.ts`).
 - `src/hooks`: Hook reusable `useDebounce` dan `useCart`.
 

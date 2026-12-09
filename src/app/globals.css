@@ -41,3 +41,48 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
 }
+
+@keyframes cart-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fly-to-cart {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  70% {
+    opacity: 0.85;
+    transform: translate3d(calc(var(--fly-x) * 0.8), calc(var(--fly-y) * 0.8 - 20px), 0) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--fly-x), var(--fly-y), 0) scale(0.25);
+  }
+}
+
+.animate-cart-bump {
+  animation: cart-bump 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-fly-to-cart {
+  animation: fly-to-cart 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cart-bump,
+  .animate-fly-to-cart {
+    animation: none;
+  }
+}

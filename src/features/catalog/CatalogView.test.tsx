@@ -2,18 +2,10 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { CatalogView } from "@/features/catalog/CatalogView";
 import { mockCategories, mockProducts } from "@/test/fixtures";
-
-const replaceMock = vi.fn();
-let currentSearchParams = new URLSearchParams();
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: replaceMock }),
-  usePathname: () => "/",
-  useSearchParams: () => currentSearchParams,
-}));
+import { navigationState, resetNavigationMock } from "@/test/navigation";
 
 const BASE = "http://localhost:8000/api";
 
@@ -36,8 +28,7 @@ const server = setupServer(
 beforeAll(() => server.listen());
 afterEach(() => {
   server.resetHandlers();
-  replaceMock.mockReset();
-  currentSearchParams = new URLSearchParams();
+  resetNavigationMock("/");
 });
 afterAll(() => server.close());
 
@@ -53,7 +44,9 @@ describe("CatalogView", () => {
     await user.type(searchInput, "Earphone");
 
     await waitFor(() => {
-      expect(replaceMock).toHaveBeenCalledWith("/?search=Earphone", { scroll: false });
+      expect(navigationState.replace).toHaveBeenCalledWith("/?search=Earphone", {
+        scroll: false,
+      });
     });
     await waitFor(() => {
       expect(screen.queryByText("Headphone Nirkabel Studio")).not.toBeInTheDocument();
@@ -64,7 +57,9 @@ describe("CatalogView", () => {
     await user.click(screen.getByRole("button", { name: "Perlengkapan Kerja" }));
 
     await waitFor(() => {
-      expect(replaceMock).toHaveBeenCalledWith("/?category=perlengkapan-kerja", { scroll: false });
+      expect(navigationState.replace).toHaveBeenCalledWith("/?category=perlengkapan-kerja", {
+        scroll: false,
+      });
     });
     expect(await screen.findByText("Pengisi Daya Nirkabel")).toBeInTheDocument();
   });

@@ -2,16 +2,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { AdminDashboardView } from "@/features/admin/AdminDashboardView";
 import { AdminProductsView } from "@/features/admin/AdminProductsView";
 import { mockCategories, mockOrder, mockProducts } from "@/test/fixtures";
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn() }),
-  usePathname: () => "/admin",
-  useSearchParams: () => new URLSearchParams(),
-}));
+import { resetNavigationMock } from "@/test/navigation";
 
 const BASE = "http://localhost:8000/api";
 
@@ -19,6 +14,12 @@ const server = setupServer(
   http.get(`${BASE}/categories`, () => HttpResponse.json({ data: mockCategories })),
   http.get(`${BASE}/products`, () => HttpResponse.json({ data: mockProducts })),
   http.get(`${BASE}/admin/orders`, () => HttpResponse.json({ data: [mockOrder] })),
+  http.post(`${BASE}/admin/uploads/image`, () =>
+    HttpResponse.json(
+      { data: { url: "http://localhost:8000/storage/products/uploaded.webp" } },
+      { status: 201 },
+    ),
+  ),
   http.post(`${BASE}/admin/products`, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json(
@@ -60,7 +61,10 @@ const server = setupServer(
 );
 
 beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  resetNavigationMock("/admin");
+});
 afterAll(() => server.close());
 
 describe("AdminProductsView", () => {
@@ -89,8 +93,8 @@ describe("AdminProductsView", () => {
     await user.click(screen.getByRole("tab", { name: "Produk" }));
   });
 
-  it("validates client form fields, creates product, and surfaces server 422 errors", async () => {
-    const user = userEvent.setup();
+  it("formats price as Rupiah, supports image file upload, and surfaces 422 errors", async () => {
+    const user = userEvent.setup({ applyAccept: false });
     render(<AdminProductsView />);
 
     expect(await screen.findByText("Headphone Nirkabel Studio")).toBeInTheDocument();
@@ -106,6 +110,37 @@ describe("AdminProductsView", () => {
     expect(screen.getByText("Stok harus berupa bilangan bulat minimal 0.")).toBeInTheDocument();
     expect(screen.getByText("Masukkan URL gambar yang valid.")).toBeInTheDocument();
 
+    await user.selectOptions(screen.getByLabelText("Kategori"), "1");
+    await user.type(screen.getByLabelText("Nama Produk"), "Monitor Baru");
+
+    const priceInput = screen.getByLabelText("Harga (Rupiah)");
+    await user.type(priceInput, "2500000");
+    expect(priceInput).toHaveValue("2.500.000");
+
+    await user.type(screen.getByLabelText("Stok"), "6");
+    await user.type(screen.getByLabelText("Deskripsi"), "Monitor tajam");
+
+    await user.click(screen.getByRole("button", { name: "Upload File" }));
+    const badFile = new File(["bad"], "doc.pdf", { type: "application/pdf" });
+    server.use(
+      http.post(`${BASE}/admin/uploads/image`, () =>
+        HttpResponse.json(
+          { message: "Validasi gagal.", errors: { image: ["File harus berupa gambar."] } },
+          { status: 422 },
+        ),
+      ),
+    );
+
+    const fileInput = document.getElementById("product_image_file") as HTMLInputElement;
+    await user.upload(fileInput, badFile);
+    expect(await screen.findByText("File harus berupa gambar.")).toBeInTheDocument();
+
+    server.resetHandlers();
+    const goodFile = new File(["img"], "monitor.webp", { type: "image/webp" });
+    await user.upload(fileInput, goodFile);
+    expect(await screen.findByText("File terpilih: monitor.webp")).toBeInTheDocument();
+    expect(screen.getByAltText("Pratinjau gambar produk")).toBeInTheDocument();
+
     server.use(
       http.post(`${BASE}/admin/products`, () =>
         HttpResponse.json(
@@ -118,17 +153,7 @@ describe("AdminProductsView", () => {
       ),
     );
 
-    await user.selectOptions(screen.getByLabelText("Kategori"), "1");
-    await user.type(screen.getByLabelText("Nama Produk"), "Monitor Baru");
-    await user.type(screen.getByLabelText("Harga (Rupiah)"), "2500000");
-    await user.type(screen.getByLabelText("Stok"), "6");
-    await user.type(
-      screen.getByLabelText("URL Gambar"),
-      "https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp",
-    );
-    await user.type(screen.getByLabelText("Deskripsi"), "Monitor tajam");
     await user.click(screen.getByRole("button", { name: "Simpan Produk" }));
-
     expect(await screen.findByText("Nama produk sudah digunakan.")).toBeInTheDocument();
 
     server.resetHandlers();
@@ -143,6 +168,8 @@ describe("AdminProductsView", () => {
     await screen.findByText("Headphone Nirkabel Studio");
 
     await user.click(screen.getByRole("button", { name: "Edit Headphone Nirkabel Studio" }));
+    expect(screen.getByLabelText("Harga (Rupiah)")).toHaveValue("1.450.000");
+
     const nameInput = screen.getByLabelText("Nama Produk");
     await user.clear(nameInput);
     await user.type(nameInput, "Headphone Studio Pro");

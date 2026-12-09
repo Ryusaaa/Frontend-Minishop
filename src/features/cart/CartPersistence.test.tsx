@@ -8,12 +8,6 @@ import { CartProvider } from "@/features/cart/CartContext";
 import { CatalogView } from "@/features/catalog/CatalogView";
 import { mockCategories, mockProducts } from "@/test/fixtures";
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn() }),
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-}));
-
 const BASE = "http://localhost:8000/api";
 
 const server = setupServer(
@@ -25,12 +19,26 @@ beforeAll(() => server.listen());
 beforeEach(() => {
   window.localStorage.clear();
 });
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  vi.restoreAllMocks();
+  server.resetHandlers();
+});
 afterAll(() => server.close());
 
-describe("Cart persistence flow", () => {
-  it("adds items up to stock limit and persists across reload", async () => {
+describe("Cart persistence and motion flow", () => {
+  it("adds items with bump/fly motion up to stock limit and persists across reload", async () => {
     const user = userEvent.setup();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      x: 100,
+      y: 100,
+      width: 40,
+      height: 40,
+      top: 100,
+      left: 100,
+      right: 140,
+      bottom: 140,
+      toJSON: () => ({}),
+    });
 
     const { unmount } = render(
       <CartProvider>
@@ -44,6 +52,10 @@ describe("Cart persistence flow", () => {
     });
 
     await user.click(addLowStock);
+
+    const cartButton = screen.getByRole("button", { name: "Buka keranjang (1 item)" });
+    expect(cartButton.querySelector(".animate-cart-bump")).toBeInTheDocument();
+
     await user.click(addLowStock);
 
     expect(

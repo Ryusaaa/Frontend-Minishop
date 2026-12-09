@@ -24,7 +24,6 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
   const searchParams = useSearchParams();
   const cart = useOptionalCart();
   const resolvedGetCartQuantity = getCartQuantity ?? cart?.getItemQuantity;
-  const resolvedAddToCart = onAddToCart ?? cart?.addToCart;
 
   const urlSearch = searchParams.get("search") ?? "";
   const urlCategory = searchParams.get("category") ?? "";
@@ -211,7 +210,7 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
                 key={product.id}
                 product={product}
                 cartQuantity={resolvedGetCartQuantity ? resolvedGetCartQuantity(product.id) : 0}
-                onAddToCart={resolvedAddToCart}
+                onAddToCart={onAddToCart}
               />
             ))}
           </div>

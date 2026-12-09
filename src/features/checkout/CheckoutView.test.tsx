@@ -2,15 +2,12 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CART_STORAGE_KEY, CartProvider } from "@/features/cart/CartContext";
 import { CheckoutView } from "@/features/checkout/CheckoutView";
 import { mockOrder, mockProducts } from "@/test/fixtures";
-
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/checkout",
-}));
+import { resetNavigationMock } from "@/test/navigation";
 
 const BASE = "http://localhost:8000/api";
 
@@ -22,6 +19,7 @@ const server = setupServer(
 beforeAll(() => server.listen());
 beforeEach(() => {
   window.localStorage.clear();
+  resetNavigationMock("/checkout");
 });
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());

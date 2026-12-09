@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -32,10 +32,22 @@ export function ProductDetailView({
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState<number>(0);
+  const [justAdded, setJustAdded] = useState<boolean>(false);
 
   const resolvedCartQuantity =
     cartQuantity ?? (product ? cart?.getItemQuantity(product.id) : undefined) ?? 0;
-  const resolvedAddToCart = onAddToCart ?? cart?.addToCart;
+
+  useEffect(() => {
+    if (!justAdded) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setJustAdded(false);
+    }, 750);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [justAdded]);
 
   useEffect(() => {
     let active = true;
@@ -123,6 +135,15 @@ export function ProductDetailView({
   const isMaxInCart = !isOutOfStock && remainingStock <= 0;
   const effectiveQuantity = Math.min(quantity, Math.max(1, remainingStock));
 
+  const handleAddClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (onAddToCart) {
+      onAddToCart(product, effectiveQuantity);
+    } else {
+      cart?.addToCart(product, effectiveQuantity, event.currentTarget);
+    }
+    setJustAdded(true);
+  };
+
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <Link
@@ -180,15 +201,22 @@ export function ProductDetailView({
               />
               <Button
                 size="lg"
-                className="flex-1"
+                className="flex-1 active:scale-[0.98] motion-reduce:transform-none"
                 disabled={isOutOfStock || isMaxInCart}
-                onClick={() => resolvedAddToCart?.(product, effectiveQuantity)}
+                onClick={handleAddClick}
               >
-                {isOutOfStock
-                  ? "Stok habis"
-                  : isMaxInCart
-                    ? "Batas stok tercapai"
-                    : "Tambah ke keranjang"}
+                {isOutOfStock ? (
+                  "Stok habis"
+                ) : isMaxInCart ? (
+                  "Batas stok tercapai"
+                ) : justAdded ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <span>Ditambahkan</span>
+                  </>
+                ) : (
+                  "Tambah ke keranjang"
+                )}
               </Button>
             </div>
 

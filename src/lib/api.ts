@@ -47,7 +47,11 @@ function parseValidationErrors(raw: unknown): Record<string, string[]> {
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set("Accept", "application/json");
-  if (init?.body !== undefined && !headers.has("Content-Type")) {
+  if (
+    init?.body !== undefined &&
+    !(init.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -134,6 +138,16 @@ export async function updateAdminProduct(id: number, payload: ProductPayload): P
 export async function deleteAdminProduct(id: number): Promise<{ deleted: boolean }> {
   return apiRequest<{ deleted: boolean }>(`/admin/products/${id}`, {
     method: "DELETE",
+  });
+}
+
+export async function uploadAdminProductImage(file: File): Promise<{ url: string }> {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  return apiRequest<{ url: string }>("/admin/uploads/image", {
+    method: "POST",
+    body: formData,
   });
 }
 

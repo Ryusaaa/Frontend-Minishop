@@ -1,7 +1,12 @@
+"use client";
+
+import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { useOptionalCart } from "@/hooks/useCart";
 import { formatRupiah } from "@/lib/format";
 import type { Product } from "@/types/api";
 
@@ -12,6 +17,21 @@ export interface ProductCardProps {
 }
 
 export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductCardProps) {
+  const cart = useOptionalCart();
+  const [justAdded, setJustAdded] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!justAdded) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setJustAdded(false);
+    }, 750);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [justAdded]);
+
   const isOutOfStock = product.stock <= 0;
   const isMaxInCart = !isOutOfStock && cartQuantity >= product.stock;
   const isDisabled = isOutOfStock || isMaxInCart;
@@ -22,6 +42,15 @@ export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductC
   } else if (isMaxInCart) {
     buttonLabel = "Batas stok";
   }
+
+  const handleAddClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (onAddToCart) {
+      onAddToCart(product);
+    } else {
+      cart?.addToCart(product, 1, event.currentTarget);
+    }
+    setJustAdded(true);
+  };
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-[8px] border border-border bg-surface">
@@ -71,10 +100,18 @@ export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductC
             size="sm"
             variant={isDisabled ? "secondary" : "primary"}
             disabled={isDisabled}
-            onClick={() => onAddToCart?.(product)}
+            onClick={handleAddClick}
             aria-label={`${buttonLabel} ${product.name}`}
+            className="active:scale-95 motion-reduce:transform-none"
           >
-            {buttonLabel}
+            {justAdded && !isDisabled ? (
+              <>
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Masuk</span>
+              </>
+            ) : (
+              buttonLabel
+            )}
           </Button>
         </div>
       </div>
