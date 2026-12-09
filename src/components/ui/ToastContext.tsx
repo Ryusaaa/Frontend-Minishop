@@ -48,11 +48,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const id = nextIdRef.current;
       nextIdRef.current += 1;
 
+      const duration = options.durationMs ?? DEFAULT_DURATION_MS;
       const entry: ToastData = {
         id,
         title: options.title,
         message: options.message,
         tone: options.tone ?? "success",
+        durationMs: duration,
       };
 
       setToasts((prev) => {
@@ -71,7 +73,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         return next;
       });
 
-      const duration = options.durationMs ?? DEFAULT_DURATION_MS;
       const timer = setTimeout(() => {
         dismissToast(id);
       }, duration);

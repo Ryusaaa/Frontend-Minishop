@@ -11,12 +11,14 @@ export interface ToastData {
   title?: string;
   message: string;
   tone: ToastTone;
+  durationMs: number;
 }
 
 export interface ToastProps {
   message: string | null;
   title?: string;
   tone?: ToastTone;
+  durationMs?: number;
   onDismiss: () => void;
 }
 
@@ -63,11 +65,13 @@ export function ToastCard({
   title,
   message,
   tone = "success",
+  durationMs = 3200,
   onDismiss,
 }: {
   title?: string;
   message: string;
   tone?: ToastTone;
+  durationMs?: number;
   onDismiss: () => void;
 }) {
   const style = TONE_STYLES[tone];
@@ -77,14 +81,10 @@ export function ToastCard({
     <div
       role="status"
       aria-live="polite"
-      className={`animate-toast-in pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-[10px] border p-3.5 text-sm shadow-xl ${style.container}`}
+      className={`animate-toast-in pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-[10px] border px-4 py-3 text-sm shadow-xl ${style.container}`}
     >
       <span
-        className={`absolute top-0 bottom-0 left-0 w-1 ${style.accentBar}`}
-        aria-hidden="true"
-      />
-      <span
-        className={`ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${style.iconWrap}`}
+        className={`animate-pop-in flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${style.iconWrap}`}
         aria-hidden="true"
       >
         <Icon className="h-4 w-4" />
@@ -103,11 +103,22 @@ export function ToastCard({
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
+      <span
+        aria-hidden="true"
+        style={{ animationDuration: `${durationMs}ms` }}
+        className={`animate-toast-progress absolute right-0 bottom-0 left-0 h-0.5 opacity-80 ${style.accentBar}`}
+      />
     </div>
   );
 }
 
-export function Toast({ message, title, tone = "success", onDismiss }: ToastProps) {
+export function Toast({
+  message,
+  title,
+  tone = "success",
+  durationMs = 2500,
+  onDismiss,
+}: ToastProps) {
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -119,8 +130,14 @@ export function Toast({ message, title, tone = "success", onDismiss }: ToastProp
   }
 
   return createPortal(
-    <div className="pointer-events-none fixed right-4 bottom-4 z-[60] w-[calc(100vw-2rem)] max-w-sm">
-      <ToastCard title={title} message={message} tone={tone} onDismiss={onDismiss} />
+    <div className="pointer-events-none fixed top-4 left-1/2 z-[60] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2">
+      <ToastCard
+        title={title}
+        message={message}
+        tone={tone}
+        durationMs={durationMs}
+        onDismiss={onDismiss}
+      />
     </div>,
     document.body,
   );
@@ -140,7 +157,7 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
   return createPortal(
     <div
       aria-label="Notifikasi aktivitas"
-      className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5"
+      className="pointer-events-none fixed top-4 left-1/2 z-[60] flex w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 flex-col gap-2.5"
     >
       {toasts.map((toast) => (
         <ToastCard
@@ -148,6 +165,7 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
           title={toast.title}
           message={toast.message}
           tone={toast.tone}
+          durationMs={toast.durationMs}
           onDismiss={() => onDismiss(toast.id)}
         />
       ))}

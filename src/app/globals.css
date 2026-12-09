@@ -75,7 +75,7 @@ body {
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -95,35 +95,50 @@ body {
 @keyframes pop-in {
   0% {
     opacity: 0;
-    transform: scale(0.92);
+    transform: translateY(10px) scale(0.94);
   }
-  70% {
+  65% {
     opacity: 1;
-    transform: scale(1.03);
+    transform: translateY(-2px) scale(1.015);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes slide-in-right {
   from {
+    opacity: 0.7;
     transform: translateX(100%);
   }
   to {
+    opacity: 1;
     transform: translateX(0);
   }
 }
 
 @keyframes toast-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(-20px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: scaleX(0);
   }
 }
 
@@ -137,37 +152,42 @@ body {
 }
 
 .animate-cart-bump {
-  animation: cart-bump 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cart-bump 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-fly-to-cart {
-  animation: fly-to-cart 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fly-to-cart 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-fade-up {
-  animation: fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-fade-in {
-  animation: fade-in 180ms ease-out both;
+  animation: fade-in 200ms ease-out both;
 }
 
 .animate-pop-in {
-  animation: pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pop-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-slide-in-right {
-  animation: slide-in-right 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slide-in-right 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-toast-in {
-  animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: toast-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-progress {
+  transform-origin: left;
+  animation: toast-progress linear forwards;
 }
 
 .animate-draw-check {
   stroke-dasharray: 32;
   stroke-dashoffset: 32;
-  animation: draw-check 320ms 120ms ease-out forwards;
+  animation: draw-check 340ms 120ms ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,6 +198,7 @@ body {
   .animate-pop-in,
   .animate-slide-in-right,
   .animate-toast-in,
+  .animate-toast-progress,
   .animate-draw-check {
     animation: none;
     stroke-dashoffset: 0;

@@ -164,6 +164,12 @@ describe("UI primitives", () => {
     await user.click(screen.getByRole("button", { name: "Show Error" }));
     await user.click(screen.getByRole("button", { name: "Show Warning" }));
     expect(screen.getAllByRole("status")).toHaveLength(3);
+    expect(screen.getByLabelText("Notifikasi aktivitas")).toHaveClass(
+      "fixed",
+      "top-4",
+      "left-1/2",
+      "-translate-x-1/2",
+    );
     expect(screen.getByText("Data tersimpan")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Show Info" }));
