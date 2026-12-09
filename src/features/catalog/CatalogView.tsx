@@ -10,6 +10,7 @@ import { CatalogSkeleton } from "@/features/catalog/CatalogSkeleton";
 import { ProductCard } from "@/features/catalog/ProductCard";
 import { useOptionalCart } from "@/hooks/useCart";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useToast } from "@/hooks/useToast";
 import { ApiError, fetchCategories, fetchProducts } from "@/lib/api";
 import type { Category, Product } from "@/types/api";
 
@@ -23,6 +24,7 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const cart = useOptionalCart();
+  const { showToast } = useToast();
   const resolvedGetCartQuantity = getCartQuantity ?? cart?.getItemQuantity;
 
   const urlSearch = searchParams.get("search") ?? "";
@@ -118,6 +120,11 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
   const handleResetFilters = () => {
     setSearchInput("");
     setSelectedCategory("");
+    showToast({
+      tone: "info",
+      title: "Filter direset",
+      message: "Menampilkan seluruh produk katalog.",
+    });
   };
 
   const hasActiveFilter = searchInput.trim() !== "" || selectedCategory !== "";

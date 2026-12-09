@@ -8,10 +8,21 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { calculateItemSubtotal } from "@/features/cart/cartReducer";
 import { useCart } from "@/hooks/useCart";
+import { useToast } from "@/hooks/useToast";
 import { formatRupiah } from "@/lib/format";
 
 export function CartDrawer() {
   const { items, total, isDrawerOpen, closeDrawer, updateQuantity, removeItem } = useCart();
+  const { showToast } = useToast();
+
+  const handleContinueCheckout = () => {
+    closeDrawer();
+    showToast({
+      tone: "info",
+      title: "Melanjutkan ke checkout",
+      message: "Lengkapi data pelanggan dan konfirmasi pesanan Anda.",
+    });
+  };
 
   const footer =
     items.length > 0 ? (
@@ -22,7 +33,7 @@ export function CartDrawer() {
         </div>
         <Link
           href="/checkout"
-          onClick={closeDrawer}
+          onClick={handleContinueCheckout}
           className="inline-flex h-11 w-full items-center justify-center rounded-[6px] bg-accent px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
         >
           Checkout

@@ -11,6 +11,38 @@ import { Modal } from "@/components/ui/Modal";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
+import { ToastProvider } from "@/components/ui/ToastContext";
+import { useToast } from "@/hooks/useToast";
+
+function ToastHarness() {
+  const { showToast } = useToast();
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => showToast({ tone: "success", title: "Berhasil", message: "Data tersimpan" })}
+      >
+        Show Success
+      </button>
+      <button
+        type="button"
+        onClick={() => showToast({ tone: "error", title: "Gagal", message: "Terjadi error" })}
+      >
+        Show Error
+      </button>
+      <button
+        type="button"
+        onClick={() => showToast({ tone: "warning", title: "Peringatan", message: "Cek stok" })}
+      >
+        Show Warning
+      </button>
+      <button type="button" onClick={() => showToast("Info cepat")}>
+        Show Info
+      </button>
+    </div>
+  );
+}
 
 describe("UI primitives", () => {
   it("renders Button, Chip, Badge, Skeleton, EmptyState, and Toast", async () => {
@@ -117,5 +149,30 @@ describe("UI primitives", () => {
     expect(onCloseModal).toHaveBeenCalledTimes(2);
     await user.click(screen.getByRole("button", { name: "Tutup panel" }));
     expect(onCloseDrawer).toHaveBeenCalledTimes(2);
+  });
+
+  it("manages stacked ToastProvider notifications across tones and caps at 3 items", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ToastProvider>
+        <ToastHarness />
+      </ToastProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Show Success" }));
+    await user.click(screen.getByRole("button", { name: "Show Error" }));
+    await user.click(screen.getByRole("button", { name: "Show Warning" }));
+    expect(screen.getAllByRole("status")).toHaveLength(3);
+    expect(screen.getByText("Data tersimpan")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show Info" }));
+    expect(screen.getAllByRole("status")).toHaveLength(3);
+    expect(screen.queryByText("Data tersimpan")).not.toBeInTheDocument();
+    expect(screen.getByText("Info cepat")).toBeInTheDocument();
+
+    const closeButtons = screen.getAllByRole("button", { name: "Tutup notifikasi" });
+    await user.click(closeButtons[0] as HTMLElement);
+    expect(screen.getAllByRole("status")).toHaveLength(2);
   });
 });

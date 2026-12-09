@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { calculateItemSubtotal } from "@/features/cart/cartReducer";
 import { useCart } from "@/hooks/useCart";
+import { useToast } from "@/hooks/useToast";
 import { ApiError, createOrder, fetchProducts } from "@/lib/api";
 import { formatIsoDate, formatRupiah } from "@/lib/format";
 import type { Order } from "@/types/api";
@@ -25,6 +26,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function CheckoutView() {
   const { items, total, clearCart, syncStock } = useCart();
+  const { showToast } = useToast();
   const [customerName, setCustomerName] = useState<string>("");
   const [customerEmail, setCustomerEmail] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -195,6 +197,11 @@ export function CheckoutView() {
       });
       clearCart();
       setCompletedOrder(order);
+      showToast({
+        tone: "success",
+        title: "Pesanan diterima",
+        message: `Order ${order.order_number} berhasil dibuat.`,
+      });
     } catch (error) {
       if (error instanceof ApiError) {
         const nextItemErrors: Record<number, string> = {};
@@ -222,11 +229,27 @@ export function CheckoutView() {
 
         if (hasStockOrItemError || error.status === 422) {
           await syncCartWithLatestProducts();
+          showToast({
+            tone: "warning",
+            title: "Stok disesuaikan",
+            message: "Jumlah item keranjang diperbarui mengikuti stok terbaru.",
+          });
+        } else {
+          showToast({
+            tone: "error",
+            title: "Checkout gagal",
+            message: error.message,
+          });
         }
       } else {
         setErrors({
           general: "Terjadi kesalahan saat memproses checkout.",
           itemErrors: {},
+        });
+        showToast({
+          tone: "error",
+          title: "Checkout gagal",
+          message: "Terjadi kesalahan saat memproses checkout.",
         });
       }
     } finally {

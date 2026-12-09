@@ -82,18 +82,18 @@ src/
     admin/                  Halaman admin produk/order & detail order (memakai AdminShell)
     checkout/               Halaman form checkout & konfirmasi order
     products/[id]/          Halaman detail produk
-    layout.tsx              Root layout dengan font Geist & CartProvider
+    layout.tsx              Root layout dengan font Geist, ToastProvider, & CartProvider
     not-found.tsx           Halaman 404
     page.tsx                Halaman katalog utama
   components/
     layout/                 SiteHeader (navbar user), AdminShell (sidebar admin)
-    ui/                     Button, Input, Chip, Badge, Modal, Drawer, Skeleton, EmptyState, QuantityStepper, Toast
+    ui/                     Button, Input, Chip, Badge, Modal, Drawer, Skeleton, EmptyState, QuantityStepper, Toast, ToastContext
   features/
     admin/                  AdminDashboardView, AdminProductsView, ProductFormModal, DeleteProductModal, AdminCategoriesView, CategoryFormModal, DeleteCategoryModal, AdminOrdersView, AdminOrderDetailView
     cart/                   cartReducer, CartContext, CartDrawer
     catalog/                CatalogView, CatalogSkeleton, ProductCard, ProductDetailView
     checkout/               CheckoutView
-  hooks/                    useCart, useDebounce
+  hooks/                    useCart, useDebounce, useToast
   lib/                      API client bertipe (api.ts), formatter Rupiah & tanggal (format.ts)
   types/                    Definisi tipe API (api.ts)
 docs/

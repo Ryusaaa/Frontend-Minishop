@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { DeleteProductModal } from "@/features/admin/DeleteProductModal";
 import { ProductFormModal } from "@/features/admin/ProductFormModal";
+import { useToast } from "@/hooks/useToast";
 import {
   ApiError,
   createAdminProduct,
@@ -23,6 +24,7 @@ import type { Category, Product, ProductPayload } from "@/types/api";
 export const ADMIN_PRODUCTS_PAGE_SIZE = 5;
 
 export function AdminProductsView() {
+  const { showToast } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -78,17 +80,35 @@ export function AdminProductsView() {
     if (productId !== undefined) {
       const updated = await updateAdminProduct(productId, payload);
       setProducts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      showToast({
+        tone: "success",
+        title: "Perubahan produk disimpan",
+        message: `Produk "${updated.name}" berhasil diperbarui.`,
+      });
       return;
     }
 
     const created = await createAdminProduct(payload);
     setProducts((prev) => [created, ...prev]);
     setCurrentPage(1);
+    showToast({
+      tone: "success",
+      title: "Produk baru tersimpan",
+      message: `Produk "${created.name}" berhasil ditambahkan ke katalog.`,
+    });
   };
 
   const handleDeleteProduct = async (productId: number) => {
+    const target = products.find((item) => item.id === productId);
     await deleteAdminProduct(productId);
     setProducts((prev) => prev.filter((item) => item.id !== productId));
+    showToast({
+      tone: "success",
+      title: "Produk dihapus",
+      message: target
+        ? `Produk "${target.name}" telah dihapus dari katalog.`
+        : "Produk telah dihapus dari katalog.",
+    });
   };
 
   if (loading) {

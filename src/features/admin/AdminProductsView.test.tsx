@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { ToastProvider } from "@/components/ui/ToastContext";
 import { AdminDashboardView } from "@/features/admin/AdminDashboardView";
 import { AdminProductsView } from "@/features/admin/AdminProductsView";
 import { mockCategories, mockOrder, mockProducts } from "@/test/fixtures";
@@ -212,7 +213,11 @@ describe("AdminProductsView", () => {
 
   it("edits product and handles delete failure then success", async () => {
     const user = userEvent.setup();
-    render(<AdminProductsView />);
+    render(
+      <ToastProvider>
+        <AdminProductsView />
+      </ToastProvider>,
+    );
 
     await screen.findByText("Headphone Nirkabel Studio");
 
@@ -224,6 +229,7 @@ describe("AdminProductsView", () => {
     await user.type(nameInput, "Headphone Studio Pro");
     await user.click(screen.getByRole("button", { name: "Simpan Perubahan" }));
     expect(await screen.findByText("Perubahan produk berhasil disimpan")).toBeInTheDocument();
+    expect(await screen.findByText("Perubahan produk disimpan")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Tutup" }));
 
     expect(await screen.findByText("Headphone Studio Pro")).toBeInTheDocument();
@@ -244,5 +250,6 @@ describe("AdminProductsView", () => {
     await waitFor(() => {
       expect(screen.queryByText("Headphone Studio Pro")).not.toBeInTheDocument();
     });
+    expect(await screen.findByText("Produk dihapus")).toBeInTheDocument();
   });
 });

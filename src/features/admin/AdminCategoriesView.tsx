@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CategoryFormModal } from "@/features/admin/CategoryFormModal";
 import { DeleteCategoryModal } from "@/features/admin/DeleteCategoryModal";
+import { useToast } from "@/hooks/useToast";
 import {
   ApiError,
   createAdminCategory,
@@ -18,6 +19,7 @@ import {
 import type { Category, CategoryPayload } from "@/types/api";
 
 export function AdminCategoriesView() {
+  const { showToast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -76,16 +78,32 @@ export function AdminCategoriesView() {
           .map((item) => (item.id === updated.id ? updated : item))
           .sort((a, b) => a.name.localeCompare(b.name)),
       );
+      showToast({
+        tone: "success",
+        title: "Perubahan kategori disimpan",
+        message: `Kategori "${updated.name}" berhasil diperbarui.`,
+      });
       return;
     }
 
     const created = await createAdminCategory(payload);
     setCategories((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+    showToast({
+      tone: "success",
+      title: "Kategori baru tersimpan",
+      message: `Kategori "${created.name}" berhasil ditambahkan.`,
+    });
   };
 
   const handleDeleteCategory = async (categoryId: number) => {
+    const target = categories.find((item) => item.id === categoryId);
     await deleteAdminCategory(categoryId);
     setCategories((prev) => prev.filter((item) => item.id !== categoryId));
+    showToast({
+      tone: "success",
+      title: "Kategori dihapus",
+      message: target ? `Kategori "${target.name}" telah dihapus.` : "Kategori telah dihapus.",
+    });
   };
 
   if (loading) {

@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { useToast } from "@/hooks/useToast";
 import { ApiError, uploadAdminProductImage } from "@/lib/api";
 import { extractDigits, formatDigitsWithDots } from "@/lib/format";
 import type { Category, Product, ProductPayload } from "@/types/api";
@@ -74,6 +75,7 @@ export function ProductFormModal({
   initialProduct,
   onSubmit,
 }: ProductFormModalProps) {
+  const { showToast } = useToast();
   const initial = getInitialValues(initialProduct, categories);
   const [categoryId, setCategoryId] = useState<string>(initial.categoryId);
   const [name, setName] = useState<string>(initial.name);
@@ -123,6 +125,11 @@ export function ProductFormModal({
       const result = await uploadAdminProductImage(file);
       setImageUrl(result.url);
       setUploadedFileName(file.name);
+      showToast({
+        tone: "success",
+        title: "Foto produk diunggah",
+        message: `File "${file.name}" siap disimpan.`,
+      });
     } catch (error) {
       const message =
         error instanceof ApiError
@@ -130,6 +137,11 @@ export function ProductFormModal({
           : "Gagal mengunggah gambar.";
       setErrors((prev) => ({ ...prev, image_url: message }));
       setUploadedFileName(null);
+      showToast({
+        tone: "error",
+        title: "Gagal mengunggah foto",
+        message,
+      });
     } finally {
       setUploadingImage(false);
     }
@@ -165,6 +177,11 @@ export function ProductFormModal({
       fileInputRef.current.value = "";
     }
     clearFieldError("image_url");
+    showToast({
+      tone: "info",
+      title: "Foto dihapus",
+      message: "Pilih URL baru atau unggah gambar lain.",
+    });
   };
 
   const validateClient = (): ProductFieldErrors | null => {

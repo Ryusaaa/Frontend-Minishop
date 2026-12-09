@@ -12,7 +12,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { Toast } from "@/components/ui/Toast";
+import { Toast, type ToastTone } from "@/components/ui/Toast";
+import type { ShowToastOptions } from "@/components/ui/ToastContext";
 import { CartDrawer } from "@/features/cart/CartDrawer";
 import {
   calculateCartItemCount,
@@ -21,6 +22,7 @@ import {
   parseStoredCart,
   type CartItem,
 } from "@/features/cart/cartReducer";
+import { useOptionalToast } from "@/hooks/useToast";
 import type { Product } from "@/types/api";
 
 export const CART_STORAGE_KEY = "minishop_cart_v1";
@@ -54,12 +56,18 @@ export interface CartContextValue {
 export const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const externalToast = useOptionalToast();
   const [state, dispatch] = useReducer(cartReducer, { items: [], hydrated: false });
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [localToast, setLocalToast] = useState<ShowToastOptions | null>(null);
   const [bumpKey, setBumpKey] = useState<number>(0);
   const [particles, setParticles] = useState<FlyingParticle[]>([]);
   const nextParticleIdRef = useRef<number>(1);
+  const itemsRef = useRef<CartItem[]>(state.items);
+
+  useEffect(() => {
+    itemsRef.current = state.items;
+  }, [state.items]);
 
   useEffect(() => {
     const stored = parseStoredCart(window.localStorage.getItem(CART_STORAGE_KEY));
@@ -74,16 +82,27 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [state.items, state.hydrated]);
 
   useEffect(() => {
-    if (!toastMessage) {
+    if (!localToast) {
       return;
     }
     const timer = setTimeout(() => {
-      setToastMessage(null);
+      setLocalToast(null);
     }, 2500);
     return () => {
       clearTimeout(timer);
     };
-  }, [toastMessage]);
+  }, [localToast]);
+
+  const notify = useCallback(
+    (options: ShowToastOptions) => {
+      if (externalToast) {
+        externalToast.showToast(options);
+        return;
+      }
+      setLocalToast(options);
+    },
+    [externalToast],
+  );
 
   const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
@@ -141,18 +160,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
       dispatch({ type: "ADD_ITEM", product, quantity });
       setBumpKey((prev) => prev + 1);
       spawnFlyParticle(product, sourceElement);
-      setToastMessage(`${product.name} ditambahkan ke keranjang`);
+      notify({
+        tone: "success",
+        title: "Ditambahkan ke keranjang",
+        message: `${product.name} ditambahkan ke keranjang`,
+      });
     },
-    [spawnFlyParticle],
+    [notify, spawnFlyParticle],
   );
 
   const updateQuantity = useCallback((productId: number, quantity: number) => {
     dispatch({ type: "UPDATE_QUANTITY", productId, quantity });
   }, []);
 
-  const removeItem = useCallback((productId: number) => {
-    dispatch({ type: "REMOVE_ITEM", productId });
-  }, []);
+  const removeItem = useCallback(
+    (productId: number) => {
+      const targetItem = itemsRef.current.find((item) => item.productId === productId);
+      dispatch({ type: "REMOVE_ITEM", productId });
+      if (targetItem) {
+        notify({
+          tone: "info",
+          title: "Item dihapus",
+          message: `${targetItem.name} dihapus dari keranjang`,
+        });
+      }
+    },
+    [notify],
+  );
 
   const syncStock = useCallback((stockByProductId: Record<number, number>) => {
     dispatch({ type: "SYNC_STOCK", stockByProductId });
@@ -230,7 +264,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         );
       })}
       <CartDrawer />
-      <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
+      {externalToast ? null : (
+        <Toast
+          title={localToast?.title}
+          message={localToast?.message ?? null}
+          tone={(localToast?.tone as ToastTone | undefined) ?? "success"}
+          onDismiss={() => setLocalToast(null)}
+        />
+      )}
     </CartContext.Provider>
   );
 }

@@ -26,12 +26,12 @@
 ### Bagian yang Dibantu AI
 
 - Scaffolding Next.js App Router, konfigurasi TypeScript strict (`noUncheckedIndexedAccess`), ESLint, Prettier, Tailwind v4 design tokens, Vitest + MSW, dan GitHub Actions CI.
-- Pembuatan komponen UI aksesibel dengan penanda wajib `*`, pemisahan layout navbar storefront (`SiteHeader`) dan sidebar admin (`AdminShell`), API client bertipe (`ApiError` & upload gambar multipart), `cartReducer` murni + `CartContext` aman hydration dengan motion particle terbang ke keranjang, serta pengurangan stok real-time di sisi user.
-- Implementasi halaman katalog, detail produk, checkout dengan animasi konfirmasi, dan panel admin produk (input harga berformat Rupiah, upload file/URL gambar, animasi ceklis berhasil) serta order.
+- Pembuatan komponen UI aksesibel dengan penanda wajib `*`, portal `Modal` & `Drawer` terpusat dengan blur penuh, sistem notifikasi pop-up global (`ToastProvider` & `useToast`), pemisahan layout navbar storefront (`SiteHeader`) dan sidebar admin (`AdminShell`), API client bertipe (`ApiError` & upload gambar multipart), `cartReducer` murni + `CartContext` aman hydration dengan motion particle terbang ke keranjang, serta pengurangan stok real-time di sisi user.
+- Implementasi halaman katalog (pencarian debounce tanpa tombol reset ganda), detail produk, checkout dengan animasi konfirmasi, serta panel admin produk (paginasi 5 item, modal form standar ber-footer sticky, input harga berformat Rupiah, upload file drag-and-drop/URL gambar, animasi ceklis berhasil), manajemen kategori penuh (CRUD), dan order.
 - Penulisan unit test, component test, dan flow test menggunakan Vitest, React Testing Library, dan MSW.
 
 ### Bagian yang Ditinjau Manual
 
-- Pemeriksaan visual pemisahan navbar user dan sidebar admin serta tombol pindah halaman langsung di browser.
-- Verifikasi hydration `localStorage` keranjang, pengurangan stok real-time saat tambah ke keranjang hingga batas stok, animasi motion dan ceklis berhasil, pemformatan harga Rupiah, serta upload file gambar end-to-end ke backend.
+- Pemeriksaan visual pemisahan navbar user dan sidebar admin sticky, tata letak modal terpusat dengan backdrop blur penuh, tombol pindah halaman langsung, dan notifikasi pop-up aksi di browser.
+- Verifikasi hydration `localStorage` keranjang, pengurangan stok real-time saat tambah ke keranjang hingga batas stok, animasi motion dan ceklis berhasil, pemformatan harga Rupiah, CRUD kategori, serta alur checkout dan upload gambar end-to-end ke backend.
 - Pemeriksaan seluruh quality gate (`eslint --max-warnings 0`, `prettier --check`, `tsc --noEmit`, `vitest run --coverage`, `next build`), kesesuaian dokumentasi dengan study case PDF, dan pemindaian kode bebas komentar.

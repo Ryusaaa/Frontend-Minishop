@@ -54,6 +54,9 @@ describe("CartDrawer", () => {
 
     await user.click(screen.getByRole("button", { name: "Hapus Earphone Nirkabel Flex" }));
     expect(screen.getByText("Keranjang masih kosong")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Earphone Nirkabel Flex dihapus dari keranjang",
+    );
     expect(window.localStorage.getItem(CART_STORAGE_KEY)).toBe("[]");
   });
 });
