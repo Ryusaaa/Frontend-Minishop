@@ -1,16 +1,6 @@
 # MiniShop Frontend
 
-Aplikasi web storefront dan panel admin untuk **MiniShop** (_Product Catalog & Cart_) yang dibangun dengan Next.js App Router, TypeScript strict, dan Tailwind CSS.
-
-- **Repository Frontend**: https://github.com/Ryusaaa/Frontend-Minishop.git
-- **Repository Backend**: https://github.com/Ryusaaa/Backend-Minishop.git
-
-## Overview Aplikasi
-
-MiniShop menyediakan pengalaman belanja berbasis web dengan dua area antarmuka yang dipisahkan secara jelas:
-
-1. **Halaman User / Storefront** (`/`, `/products/[id]`, `/checkout`): Navbar toko ringkas berisi katalog produk, pencarian ter-debounce 300 ms, filter kategori tersinkron URL, pengurangan tampilan stok secara real-time saat produk ditambahkan ke keranjang, animasi motion ke tombol keranjang, drawer keranjang persisten di `localStorage`, dan alur checkout hingga konfirmasi order.
-2. **Halaman Admin** (`/admin`, `/admin/orders/[id]`): Sidebar admin terpisah dari navbar toko untuk mengelola produk (tambah, edit, hapus dengan validasi dan unggah gambar via URL maupun file) serta memantau daftar dan detail order pelanggan.
+Aplikasi web frontend untuk **MiniShop** (Storefront Product Catalog, Cart Checkout, dan Admin Panel) yang dibangun dengan Next.js 16 App Router, React 19, TypeScript strict, dan Tailwind CSS v4.
 
 ## Tech Stack & Alasan Pemilihan
 
@@ -57,6 +47,12 @@ npm run typecheck
 npm run test:coverage
 npm run build
 ```
+
+## Variabel Environment
+
+| Variabel              | Default Contoh              | Keterangan                         |
+| --------------------- | --------------------------- | ---------------------------------- |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api` | Base URL backend REST API MiniShop |
 
 ## Daftar Endpoint API yang Digunakan
 
