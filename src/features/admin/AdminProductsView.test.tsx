@@ -2,16 +2,23 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { AdminDashboardView } from "@/features/admin/AdminDashboardView";
 import { AdminProductsView } from "@/features/admin/AdminProductsView";
-import { mockCategories, mockProducts } from "@/test/fixtures";
+import { mockCategories, mockOrder, mockProducts } from "@/test/fixtures";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => "/admin",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const BASE = "http://localhost:8000/api";
 
 const server = setupServer(
   http.get(`${BASE}/categories`, () => HttpResponse.json({ data: mockCategories })),
   http.get(`${BASE}/products`, () => HttpResponse.json({ data: mockProducts })),
+  http.get(`${BASE}/admin/orders`, () => HttpResponse.json({ data: [mockOrder] })),
   http.post(`${BASE}/admin/products`, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json(
@@ -78,7 +85,7 @@ describe("AdminProductsView", () => {
     expect(await screen.findByRole("heading", { name: "Belum ada produk" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Order" }));
-    expect(screen.getByText("Daftar order segera tersedia.")).toBeInTheDocument();
+    expect(await screen.findByText("ORD-20261209-AB12CD")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Produk" }));
   });
 
