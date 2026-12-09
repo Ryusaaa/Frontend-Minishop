@@ -56,6 +56,10 @@ export function CategoryFormModal({
     };
   }, [successMessage, onClose]);
 
+  const clearFieldError = (field: keyof CategoryFieldErrors) => {
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined, general: undefined } : prev));
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedName = name.trim();
@@ -101,12 +105,18 @@ export function CategoryFormModal({
       open={open}
       onClose={onClose}
       title={isEditing ? "Edit Kategori" : "Tambah Kategori"}
+      subtitle={
+        isEditing
+          ? "Perbarui nama atau slug kategori produk."
+          : "Buat kategori baru untuk mengelompokkan produk di katalog."
+      }
       maxWidthClassName="max-w-md"
+      paddedBody={false}
     >
       {successMessage ? (
         <div
           role="status"
-          className="animate-pop-in flex flex-col items-center justify-center py-8 text-center"
+          className="animate-pop-in flex flex-col items-center justify-center px-6 py-10 text-center"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
             <svg
@@ -128,54 +138,64 @@ export function CategoryFormModal({
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <p className="text-xs text-fg-muted">
-            Kolom bertanda <span className="font-semibold text-danger">*</span> wajib diisi.
-          </p>
+        <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+            {errors.general ? (
+              <p
+                role="alert"
+                className="rounded-[6px] border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
+              >
+                {errors.general}
+              </p>
+            ) : null}
 
-          {errors.general ? (
-            <p
-              role="alert"
-              className="rounded-[6px] border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
-            >
-              {errors.general}
-            </p>
-          ) : null}
-
-          <Input
-            id="category_name"
-            name="name"
-            label="Nama Kategori"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            error={errors.name}
-            placeholder="Contoh: Aksesori Meja"
-          />
-
-          <div className="space-y-1">
             <Input
-              id="category_slug"
-              name="slug"
-              label="Slug (Opsional)"
-              value={slug}
-              onChange={(event) => setSlug(event.target.value)}
-              error={errors.slug}
-              placeholder={slugPlaceholder}
+              id="category_name"
+              name="name"
+              label="Nama Kategori"
+              required
+              autoFocus
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                clearFieldError("name");
+              }}
+              error={errors.name}
+              placeholder="Contoh: Aksesori Meja"
             />
-            <p className="text-xs text-fg-muted">
-              Kosongkan untuk membuat slug otomatis:{" "}
-              <span className="font-mono text-fg">{slugPlaceholder}</span>
-            </p>
+
+            <div className="space-y-1.5">
+              <Input
+                id="category_slug"
+                name="slug"
+                label="Slug (Opsional)"
+                value={slug}
+                onChange={(event) => {
+                  setSlug(event.target.value);
+                  clearFieldError("slug");
+                }}
+                error={errors.slug}
+                placeholder={slugPlaceholder}
+              />
+              <p className="text-xs text-fg-muted">
+                Kosongkan untuk membuat slug otomatis:{" "}
+                <span className="font-mono text-fg">{slugPlaceholder}</span>
+              </p>
+            </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button variant="secondary" onClick={onClose} disabled={submitting}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Simpan Kategori"}
-            </Button>
+          <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border bg-surface-muted/40 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p className="text-xs text-fg-muted">
+              Kolom bertanda <span className="font-semibold text-danger">*</span> wajib diisi.
+            </p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button variant="secondary" onClick={onClose} disabled={submitting}>
+                Batal
+              </Button>
+              <Button type="submit" disabled={submitting}>
+                {submitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Simpan Kategori"}
+              </Button>
+            </div>
           </div>
         </form>
       )}

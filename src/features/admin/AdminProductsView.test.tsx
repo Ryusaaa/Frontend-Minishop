@@ -150,7 +150,9 @@ describe("AdminProductsView", () => {
     expect(screen.getByText("Masukkan URL gambar yang valid.")).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText(/Kategori/i), "1");
+    expect(screen.queryByText("Pilih kategori produk.")).not.toBeInTheDocument();
     await user.type(screen.getByLabelText(/Nama Produk/i), "Monitor Baru");
+    expect(screen.queryByText("Nama produk minimal 2 karakter.")).not.toBeInTheDocument();
 
     const priceInput = screen.getByLabelText(/Harga \(Rupiah\)/i);
     await user.type(priceInput, "2500000");
@@ -179,6 +181,12 @@ describe("AdminProductsView", () => {
     await user.upload(fileInput, goodFile);
     expect(await screen.findByText("File terpilih: monitor.webp")).toBeInTheDocument();
     expect(screen.getByAltText("Pratinjau gambar produk")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Hapus gambar" }));
+    expect(screen.queryByAltText("Pratinjau gambar produk")).not.toBeInTheDocument();
+
+    await user.upload(fileInput, goodFile);
+    expect(await screen.findByAltText("Pratinjau gambar produk")).toBeInTheDocument();
 
     server.use(
       http.post(`${BASE}/admin/products`, () =>
