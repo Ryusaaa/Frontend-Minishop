@@ -1,4 +1,6 @@
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { Suspense } from "react";
+import { AdminShell } from "@/components/layout/AdminShell";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { AdminOrderDetailView } from "@/features/admin/AdminOrderDetailView";
 
 export default async function AdminOrderDetailPage({
@@ -7,11 +9,17 @@ export default async function AdminOrderDetailPage({
   const { id } = await params;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex-1">
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-4xl space-y-3 px-4 py-8 sm:px-6">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      }
+    >
+      <AdminShell>
         <AdminOrderDetailView orderId={id} />
-      </main>
-    </div>
+      </AdminShell>
+    </Suspense>
   );
 }

@@ -42,8 +42,12 @@ export function Drawer({ open, onClose, title, children, footer }: DrawerProps) 
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="fixed inset-0 bg-fg/35" aria-hidden="true" onClick={onClose} />
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-border bg-surface">
+      <div
+        className="animate-fade-in fixed inset-0 bg-fg/35"
+        aria-hidden="true"
+        onClick={onClose}
+      />
+      <aside className="animate-slide-in-right relative z-10 flex h-full w-full max-w-md flex-col border-l border-border bg-surface">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 id={titleId} className="text-base font-semibold text-fg">
             {title}

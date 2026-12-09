@@ -1,33 +1,46 @@
 # MiniShop Frontend
 
-Aplikasi web storefront dan panel admin untuk **MiniShop** (Product Catalog & Cart) yang dibangun dengan Next.js App Router, TypeScript strict, dan Tailwind CSS.
+Aplikasi web storefront dan panel admin untuk **MiniShop** (_Product Catalog & Cart_) yang dibangun dengan Next.js App Router, TypeScript strict, dan Tailwind CSS.
+
+- **Repository Frontend**: https://github.com/Ryusaaa/Frontend-Minishop.git
+- **Repository Backend**: https://github.com/Ryusaaa/Backend-Minishop.git
+
+## Overview Aplikasi
+
+MiniShop menyediakan pengalaman belanja berbasis web dengan dua area antarmuka yang dipisahkan secara jelas:
+
+1. **Halaman User / Storefront** (`/`, `/products/[id]`, `/checkout`): Navbar toko ringkas berisi katalog produk, pencarian ter-debounce 300 ms, filter kategori tersinkron URL, pengurangan tampilan stok secara real-time saat produk ditambahkan ke keranjang, animasi motion ke tombol keranjang, drawer keranjang persisten di `localStorage`, dan alur checkout hingga konfirmasi order.
+2. **Halaman Admin** (`/admin`, `/admin/orders/[id]`): Sidebar admin terpisah dari navbar toko untuk mengelola produk (tambah, edit, hapus dengan validasi dan unggah gambar via URL maupun file) serta memantau daftar dan detail order pelanggan.
 
 ## Tech Stack & Alasan Pemilihan
 
-- **Next.js (App Router) & React 19**: Mendukung routing berbasis folder (`/`, `/products/[id]`, `/checkout`, `/admin`, `/admin/orders/[id]`), optimasi font Geist melalui `next/font`, dan build produksi yang ringan.
-- **TypeScript (`strict` + `noUncheckedIndexedAccess`)**: Menjamin keamanan akses indeks array/dictionary, integrasi payload API tanpa `any`, serta deteksi bug tipe sebelum runtime.
-- **Tailwind CSS v4 & `lucide-react`**: Utilitas CSS konsisten berbasis token desain editorial minimalis tanpa ketergantungan pada library UI besar.
-- **Vitest, React Testing Library, & MSW**: Pengujian unit, komponen, dan alur pengguna terintegrasi dengan simulasi API HTTP nyata dan ambang coverage minimal 85% (lines dan branches).
+- **Next.js (App Router) & React 19**: Routing berbasis folder (`/`, `/products/[id]`, `/checkout`, `/admin`, `/admin/orders/[id]`), pemisahan layout toko dan sidebar admin, serta optimasi font Geist via `next/font`.
+- **TypeScript (`strict` + `noUncheckedIndexedAccess`)**: Menjaga keamanan tipe seluruh response API, reducer keranjang, dan akses indeks array tanpa `any` maupun non-null assertion.
+- **Tailwind CSS v4 & `lucide-react`**: Token desain editorial minimalis dengan CSS animasi terstruktur yang menghormati `prefers-reduced-motion`, tanpa library UI besar.
+- **Vitest, React Testing Library, & MSW**: Pengujian unit, komponen, dan alur pengguna dengan simulasi API HTTP nyata dan ambang coverage minimum 85% (lines dan branches).
 
 ## Prasyarat
 
 - Node.js >= 20 dan npm
-- Backend MiniShop API aktif (default `http://localhost:8000/api`) dengan `FRONTEND_URL=http://localhost:3000`
+- Backend MiniShop API berjalan di `http://localhost:8000/api` (dengan `FRONTEND_URL=http://localhost:3000` dan database sudah di-migrate + seed agar katalog memiliki 4 kategori dan 10 produk awal)
 
 ## Cara Menjalankan Lokal
+
+1. Pastikan backend sudah berjalan dan database sudah di-seed dari repo backend (`php artisan migrate --seed`, `php artisan storage:link`, `php artisan serve`).
+2. Pasang dependensi frontend dan siapkan environment:
 
 ```bash
 npm install
 cp .env.example .env.local
 ```
 
-Pastikan `.env.local` mengarah ke backend lokal:
+3. Pastikan `.env.local` mengarah ke backend lokal:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api
 ```
 
-Jalankan server pengembangan:
+4. Jalankan server pengembangan:
 
 ```bash
 npm run dev
@@ -45,19 +58,36 @@ npm run test:coverage
 npm run build
 ```
 
+## Daftar Endpoint API yang Digunakan
+
+Base URL: `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api`).
+
+| Method   | Path                          | Keterangan            | Contoh Request / Response Singkat                                                                                                                                                                            |
+| -------- | ----------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`    | `/categories`                 | Daftar kategori       | Response `200`: `{ "data": [{ "id": 1, "name": "Elektronik", "slug": "elektronik" }] }`                                                                                                                      |
+| `GET`    | `/products?search=&category=` | Daftar produk terbaru | Response `200`: `{ "data": [{ "id": 1, "name": "...", "price": 1450000, "stock": 12 }] }`                                                                                                                    |
+| `GET`    | `/products/{id}`              | Detail produk         | Response `200`: `{ "data": { "id": 1, "name": "...", "description": "..." } }`                                                                                                                               |
+| `POST`   | `/orders`                     | Checkout order        | Request: `{ "customer_name": "Budi", "customer_email": "budi@example.com", "items": [{ "product_id": 1, "quantity": 2 }] }` -> Response `201`: `{ "data": { "order_number": "ORD-...", "total": 2900000 } }` |
+| `POST`   | `/admin/products`             | Tambah produk         | Request: `{ "category_id": 1, "name": "...", "description": "...", "price": 345000, "image_url": "https://...", "stock": 10 }` -> Response `201`                                                             |
+| `PUT`    | `/admin/products/{id}`        | Ubah produk           | Request body sama dengan `POST /admin/products` -> Response `200`                                                                                                                                            |
+| `DELETE` | `/admin/products/{id}`        | Hapus produk          | Response `200`: `{ "data": { "deleted": true } }`                                                                                                                                                            |
+| `POST`   | `/admin/uploads/image`        | Unggah file gambar    | Request `multipart/form-data` field `image` -> Response `201`: `{ "data": { "url": "http://localhost:8000/storage/products/..." } }`                                                                         |
+| `GET`    | `/admin/orders`               | Daftar order admin    | Response `200`: `{ "data": [{ "id": 1, "order_number": "ORD-...", "items": [...] }] }`                                                                                                                       |
+| `GET`    | `/admin/orders/{id}`          | Detail order admin    | Response `200`: `{ "data": { "id": 1, "order_number": "ORD-...", "items": [...] } }`                                                                                                                         |
+
 ## Struktur Folder
 
 ```text
 src/
   app/
-    admin/                  Halaman admin produk/order & detail order
+    admin/                  Halaman admin produk/order & detail order (memakai AdminShell)
     checkout/               Halaman form checkout & konfirmasi order
     products/[id]/          Halaman detail produk
     layout.tsx              Root layout dengan font Geist & CartProvider
     not-found.tsx           Halaman 404
     page.tsx                Halaman katalog utama
   components/
-    layout/                 SiteHeader
+    layout/                 SiteHeader (navbar user), AdminShell (sidebar admin)
     ui/                     Button, Input, Chip, Badge, Modal, Drawer, Skeleton, EmptyState, QuantityStepper, Toast
   features/
     admin/                  AdminDashboardView, AdminProductsView, ProductFormModal, DeleteProductModal, AdminOrdersView, AdminOrderDetailView
@@ -73,20 +103,20 @@ docs/
 
 ## Alur Utama
 
-1. **Katalog (`/`)**: Pencarian nama produk dengan debounce 300 ms dan filter chip kategori tersinkron ke URL (`?search=...&category=...`), dilengkapi skeleton loading, empty state, dan error state dengan tombol coba lagi.
-2. **Detail Produk (`/products/[id]`)**: Menampilkan gambar rasio 4:5, deskripsi, harga Rupiah, status stok, dan stepper jumlah yang dibatasi sisa stok tersedia.
-3. **Keranjang (`CartDrawer`)**: Dibuka dari header, menyimpan state di `localStorage` secara aman terhadap hydration SSR, menghitung subtotal dan total otomatis, membatasi penambahan saat stok tercapai, serta menampilkan motion animation (ikon terbang ke header & bump badge) saat item ditambahkan.
-4. **Checkout (`/checkout`)**: Validasi form nama dan email, mengirim ke `POST /api/orders`, menyinkronkan keranjang bila server mengembalikan error stok 422 per item, serta menampilkan ringkasan order berhasil dan mengosongkan keranjang.
-5. **Admin (`/admin`)**: Dapat diakses langsung dari tombol khusus **Halaman Admin** di header. Tab Produk menyediakan tabel CRUD (form dengan pemformatan harga Rupiah otomatis dan opsi input gambar via URL atau upload file ke backend) serta modal konfirmasi hapus, dan tab Order menyediakan daftar serta halaman detail `/admin/orders/[id]`.
+1. **Katalog (`/`)**: Pencarian nama produk dengan debounce 300 ms dan filter chip kategori tersinkron ke URL (`?search=...&category=...`), dengan animasi masuk bertahap, skeleton loading, empty state, dan error state dengan tombol coba lagi.
+2. **Stok Real-Time & Animasi Keranjang**: Saat user menambah produk ke keranjang dari katalog maupun halaman detail (`/products/[id]`), stok tersisa pada kartu/detail langsung berkurang secara real-time (`stock - cartQuantity`), diikuti animasi ikon terbang ke tombol keranjang header, animasi bump badge, serta notifikasi singkat.
+3. **Keranjang (`CartDrawer`)**: Dibuka dari header toko, menyimpan state di `localStorage` secara aman terhadap hydration SSR, menghitung subtotal dan total otomatis, dan menonaktifkan penambahan saat batas stok tercapai.
+4. **Checkout (`/checkout`)**: Form nama dan email bertanda wajib `*` dengan validasi klien & server, mengirim ke `POST /api/orders`, menyinkronkan keranjang bila server mengembalikan error stok `422` per item, serta menampilkan halaman konfirmasi dengan animasi ceklis berhasil lalu mengosongkan keranjang.
+5. **Admin (`/admin`)**: Diakses melalui tombol khusus **Halaman Admin** di navbar toko dan tampil dengan sidebar admin terpisah (**Produk**, **Order**, serta tombol **Kembali ke Toko**). Form tambah/edit produk menandai kolom wajib `*`, memformat input harga Rupiah (`1.450.000`) secara langsung, mendukung input gambar via **URL** atau **Upload File**, serta menampilkan animasi ceklis berhasil saat produk disimpan.
 
 ## Keputusan Desain & UX
 
-- **Editorial Minimalis (Light Mode)**: Latar putih hangat (`#FAFAF8`), border tipis 1px (`#E4E2DC`), tipografi Geist dengan dua bobot (`400` dan `600`), serta satu warna aksen hijau hutan yang dipakai hemat pada aksi utama.
-- **Fokus Foto Produk**: Seluruh kartu dan detail memakai rasio `4:5` (`object-cover`) dengan transisi halus yang menghormati `prefers-reduced-motion`.
-- **Header Ringkas**: Tanpa hero banner besar agar daftar produk langsung terlihat di viewport pertama.
+- **Pemisahan Navigasi Toko vs Admin**: Navbar toko hanya menampilkan navigasi belanja, tombol langsung ke admin, dan keranjang; sementara area admin memakai sidebar khusus tanpa elemen keranjang agar konteks kerja tetap fokus.
+- **Editorial Minimalis (Light Mode)**: Latar putih hangat (`#FAFAF8`), border tipis 1px (`#E4E2DC`), tipografi Geist dua bobot (`400` dan `600`), aksen hijau hutan yang dipakai hemat, serta animasi mikro halus yang menghormati `prefers-reduced-motion`.
+- **Fokus Foto Produk**: Rasio `4:5` konsisten (`object-cover`) tanpa hero banner besar sehingga katalog langsung terlihat.
 
 ## Known Limitations
 
-- Halaman `/admin` belum dilindungi autentikasi/login (mengikuti spesifikasi backend tanpa auth).
-- Validasi stok di keranjang lokal bersifat optimistik sampai pengguna menekan Checkout; bila stok berubah oleh pembeli lain, sinkronisasi ulang terjadi saat respons 422 dari server.
-- Gambar produk mengandalkan URL eksternal sehingga ketersediaannya bergantung pada host gambar terkait.
+- Halaman `/admin` belum memiliki autentikasi/login (mengikuti spesifikasi backend tanpa auth).
+- Validasi stok lokal di keranjang bersifat optimistik hingga checkout; jika stok berkurang karena pembeli lain, sinkronisasi ulang terjadi saat respons `422` dari server.
+- Gambar produk yang memakai URL eksternal bergantung pada ketersediaan host sumbernya, sedangkan file upload lokal disimpan di disk `public` backend.

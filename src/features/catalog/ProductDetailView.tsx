@@ -154,7 +154,7 @@ export function ProductDetailView({
         <span>Kembali ke katalog</span>
       </Link>
 
-      <div className="mt-6 grid gap-8 md:grid-cols-2 md:items-start">
+      <div className="animate-fade-up mt-6 grid gap-8 md:grid-cols-2 md:items-start">
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[8px] border border-border bg-surface-muted">
           <Image
             src={product.image_url}
@@ -171,12 +171,18 @@ export function ProductDetailView({
               <span className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
                 {product.category?.name ?? "Umum"}
               </span>
-              {isOutOfStock ? (
-                <Badge tone="danger">Habis</Badge>
-              ) : product.stock <= 3 ? (
-                <Badge tone="warning">Sisa {product.stock}</Badge>
+              {remainingStock <= 0 ? (
+                <Badge key="habis" tone="danger" className="animate-pop-in">
+                  Habis
+                </Badge>
+              ) : remainingStock <= 3 ? (
+                <Badge key={remainingStock} tone="warning" className="animate-pop-in">
+                  Sisa {remainingStock}
+                </Badge>
               ) : (
-                <Badge tone="accent">Stok {product.stock}</Badge>
+                <Badge key={remainingStock} tone="accent" className="animate-pop-in">
+                  Stok {remainingStock}
+                </Badge>
               )}
             </div>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{product.name}</h1>

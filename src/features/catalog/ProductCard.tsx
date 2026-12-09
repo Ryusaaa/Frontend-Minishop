@@ -32,8 +32,9 @@ export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductC
     };
   }, [justAdded]);
 
+  const remainingStock = Math.max(0, product.stock - cartQuantity);
   const isOutOfStock = product.stock <= 0;
-  const isMaxInCart = !isOutOfStock && cartQuantity >= product.stock;
+  const isMaxInCart = !isOutOfStock && remainingStock <= 0;
   const isDisabled = isOutOfStock || isMaxInCart;
 
   let buttonLabel = "Tambah";
@@ -53,7 +54,7 @@ export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductC
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[8px] border border-border bg-surface">
+    <article className="group flex flex-col overflow-hidden rounded-[8px] border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong motion-reduce:transform-none motion-reduce:transition-none">
       <Link
         href={`/products/${product.id}`}
         className="relative aspect-[4/5] w-full overflow-hidden bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -63,7 +64,7 @@ export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductC
           alt={product.name}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
+          className="object-cover transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
         />
       </Link>
 
@@ -73,12 +74,18 @@ export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductC
             <span className="truncate text-xs text-fg-muted">
               {product.category?.name ?? "Umum"}
             </span>
-            {isOutOfStock ? (
-              <Badge tone="danger">Habis</Badge>
-            ) : product.stock <= 3 ? (
-              <Badge tone="warning">Sisa {product.stock}</Badge>
+            {remainingStock <= 0 ? (
+              <Badge key="habis" tone="danger" className="animate-pop-in">
+                Habis
+              </Badge>
+            ) : remainingStock <= 3 ? (
+              <Badge key={remainingStock} tone="warning" className="animate-pop-in">
+                Sisa {remainingStock}
+              </Badge>
             ) : (
-              <span className="text-xs text-fg-muted">Stok {product.stock}</span>
+              <span key={remainingStock} className="animate-pop-in text-xs text-fg-muted">
+                Stok {remainingStock}
+              </span>
             )}
           </div>
 
@@ -102,7 +109,6 @@ export function ProductCard({ product, cartQuantity = 0, onAddToCart }: ProductC
             disabled={isDisabled}
             onClick={handleAddClick}
             aria-label={`${buttonLabel} ${product.name}`}
-            className="active:scale-95 motion-reduce:transform-none"
           >
             {justAdded && !isDisabled ? (
               <>

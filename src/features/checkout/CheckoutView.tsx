@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
@@ -34,9 +34,22 @@ export function CheckoutView() {
   if (completedOrder) {
     return (
       <section className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-        <div className="rounded-[8px] border border-border bg-surface p-6 sm:p-8">
+        <div className="animate-pop-in rounded-[8px] border border-border bg-surface p-6 sm:p-8">
           <div className="flex items-start gap-3 border-b border-border pb-5">
-            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M5 13l4 4L19 7" className="animate-draw-check" />
+              </svg>
+            </span>
             <div>
               <h1 className="text-xl font-semibold text-fg">Order berhasil</h1>
               <p className="mt-1 text-sm text-fg-muted">
@@ -256,6 +269,9 @@ export function CheckoutView() {
           className="space-y-5 rounded-[8px] border border-border bg-surface p-6 lg:col-span-7"
         >
           <h2 className="text-base font-semibold text-fg">Data Pemesan</h2>
+          <p className="text-xs text-fg-muted">
+            Kolom bertanda <span className="font-semibold text-danger">*</span> wajib diisi.
+          </p>
 
           <Input
             id="customer_name"

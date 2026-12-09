@@ -16,7 +16,7 @@ export function Toast({ message, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 flex items-center gap-2.5 rounded-[8px] border border-border bg-fg px-4 py-3 text-sm text-white"
+      className="animate-toast-in fixed bottom-4 right-4 z-50 flex items-center gap-2.5 rounded-[8px] border border-border bg-fg px-4 py-3 text-sm text-white"
     >
       <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-soft" aria-hidden="true" />
       <span>{message}</span>

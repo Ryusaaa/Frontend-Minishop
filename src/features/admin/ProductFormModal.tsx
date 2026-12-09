@@ -2,7 +2,7 @@
 
 import { Link2, Upload } from "lucide-react";
 import Image from "next/image";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -79,8 +79,21 @@ export function ProductFormModal({
   const [stock, setStock] = useState<string>(initial.stock);
   const [errors, setErrors] = useState<ProductFieldErrors>({});
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const isEditing = Boolean(initialProduct);
+
+  useEffect(() => {
+    if (!successMessage) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      onClose();
+    }, 800);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [successMessage, onClose]);
 
   const handlePriceChange = (event: ChangeEvent<HTMLInputElement>) => {
     setPriceFormatted(formatDigitsWithDots(event.target.value));
@@ -165,7 +178,9 @@ export function ProductFormModal({
         },
         initialProduct?.id,
       );
-      onClose();
+      setSuccessMessage(
+        isEditing ? "Perubahan produk berhasil disimpan" : "Produk berhasil ditambahkan",
+      );
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors({
@@ -194,221 +209,272 @@ export function ProductFormModal({
       title={isEditing ? "Edit Produk" : "Tambah Produk"}
       maxWidthClassName="max-w-xl"
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {errors.general ? (
-          <p
-            role="alert"
-            className="rounded-[6px] border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
-          >
-            {errors.general}
+      {successMessage ? (
+        <div
+          role="status"
+          className="animate-pop-in flex flex-col items-center justify-center py-8 text-center"
+        >
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-8 w-8"
+              aria-hidden="true"
+            >
+              <path d="M5 13l4 4L19 7" className="animate-draw-check" />
+            </svg>
+          </div>
+          <p className="mt-4 text-base font-semibold text-fg">{successMessage}</p>
+          <p className="mt-1 text-xs text-fg-muted">Daftar produk telah diperbarui.</p>
+          <Button variant="secondary" size="sm" className="mt-5" onClick={onClose}>
+            Tutup
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <p className="text-xs text-fg-muted">
+            Kolom bertanda <span className="font-semibold text-danger">*</span> wajib diisi.
           </p>
-        ) : null}
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="product_category" className="text-sm font-semibold text-fg">
-            Kategori
-          </label>
-          <select
-            id="product_category"
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            aria-invalid={errors.category_id ? true : undefined}
-            className={`h-10 w-full rounded-[6px] border bg-surface px-3 text-sm text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
-              errors.category_id ? "border-danger" : "border-border"
-            }`}
-          >
-            <option value="">Pilih kategori</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          {errors.category_id ? (
-            <p className="text-xs text-danger" role="alert">
-              {errors.category_id}
+          {errors.general ? (
+            <p
+              role="alert"
+              className="rounded-[6px] border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
+            >
+              {errors.general}
             </p>
           ) : null}
-        </div>
 
-        <Input
-          id="product_name"
-          name="name"
-          label="Nama Produk"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          error={errors.name}
-          placeholder="Contoh: Lampu Meja Minimalis"
-        />
-
-        <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="product_price" className="text-sm font-semibold text-fg">
-              Harga (Rupiah)
+            <label htmlFor="product_category" className="text-sm font-semibold text-fg">
+              Kategori
+              <span className="ml-0.5 text-danger" aria-hidden="true">
+                *
+              </span>
             </label>
-            <div
-              className={`flex h-10 items-center overflow-hidden rounded-[6px] border bg-surface focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${
-                errors.price ? "border-danger" : "border-border hover:border-border-strong"
+            <select
+              id="product_category"
+              required
+              value={categoryId}
+              onChange={(event) => setCategoryId(event.target.value)}
+              aria-invalid={errors.category_id ? true : undefined}
+              className={`h-10 w-full rounded-[6px] border bg-surface px-3 text-sm text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+                errors.category_id ? "border-danger" : "border-border"
               }`}
             >
-              <span className="flex h-full items-center border-r border-border bg-surface-muted px-3 font-mono text-xs font-semibold text-fg-muted">
-                Rp
-              </span>
-              <input
-                id="product_price"
-                name="price"
-                type="text"
-                inputMode="numeric"
-                value={priceFormatted}
-                onChange={handlePriceChange}
-                aria-invalid={errors.price ? true : undefined}
-                placeholder="345.000"
-                className="h-full w-full bg-transparent px-3 font-mono text-sm text-fg placeholder:text-fg-muted focus:outline-none"
-              />
-            </div>
-            {errors.price ? (
+              <option value="">Pilih kategori</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            {errors.category_id ? (
               <p className="text-xs text-danger" role="alert">
-                {errors.price}
+                {errors.category_id}
               </p>
             ) : null}
           </div>
 
           <Input
-            id="product_stock"
-            name="stock"
-            type="number"
-            min={0}
-            label="Stok"
-            value={stock}
-            onChange={(event) => setStock(event.target.value)}
-            error={errors.stock}
-            placeholder="10"
+            id="product_name"
+            name="name"
+            label="Nama Produk"
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            error={errors.name}
+            placeholder="Contoh: Lampu Meja Minimalis"
           />
-        </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-fg">Gambar Produk</span>
-            <div role="group" aria-label="Metode input gambar" className="inline-flex gap-1.5">
-              <button
-                type="button"
-                aria-pressed={imageMode === "url"}
-                onClick={() => setImageMode("url")}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none ${
-                  imageMode === "url"
-                    ? "border-accent bg-accent text-white"
-                    : "border-border bg-surface text-fg-muted hover:text-fg"
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="product_price" className="text-sm font-semibold text-fg">
+                Harga (Rupiah)
+                <span className="ml-0.5 text-danger" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <div
+                className={`flex h-10 items-center overflow-hidden rounded-[6px] border bg-surface focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${
+                  errors.price ? "border-danger" : "border-border hover:border-border-strong"
                 }`}
               >
-                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>URL Gambar</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={imageMode === "upload"}
-                onClick={() => setImageMode("upload")}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none ${
-                  imageMode === "upload"
-                    ? "border-accent bg-accent text-white"
-                    : "border-border bg-surface text-fg-muted hover:text-fg"
-                }`}
-              >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Upload File</span>
-              </button>
-            </div>
-          </div>
-
-          {imageMode === "url" ? (
-            <Input
-              id="product_image_url"
-              name="image_url"
-              type="url"
-              aria-label="URL Gambar"
-              value={imageUrl}
-              onChange={(event) => setImageUrl(event.target.value)}
-              error={errors.image_url}
-              placeholder="https://..."
-            />
-          ) : (
-            <div className="space-y-1.5">
-              <label
-                htmlFor="product_image_file"
-                className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[6px] border border-dashed px-4 py-4 text-center transition-colors duration-150 hover:bg-surface-muted/60 motion-reduce:transition-none ${
-                  errors.image_url ? "border-danger" : "border-border-strong"
-                }`}
-              >
-                <Upload className="h-5 w-5 text-fg-muted" aria-hidden="true" />
-                <span className="text-xs font-semibold text-fg">
-                  {uploadingImage
-                    ? "Mengunggah gambar..."
-                    : uploadedFileName
-                      ? `File terpilih: ${uploadedFileName}`
-                      : "Pilih file gambar (JPG, PNG, WEBP, maks. 2 MB)"}
+                <span className="flex h-full items-center border-r border-border bg-surface-muted px-3 font-mono text-xs font-semibold text-fg-muted">
+                  Rp
                 </span>
                 <input
-                  id="product_image_file"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleFileChange}
-                  disabled={uploadingImage}
-                  className="sr-only"
+                  id="product_price"
+                  name="price"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  value={priceFormatted}
+                  onChange={handlePriceChange}
+                  aria-invalid={errors.price ? true : undefined}
+                  placeholder="345.000"
+                  className="h-full w-full bg-transparent px-3 font-mono text-sm text-fg placeholder:text-fg-muted focus:outline-none"
                 />
-              </label>
-              {errors.image_url ? (
+              </div>
+              {errors.price ? (
                 <p className="text-xs text-danger" role="alert">
-                  {errors.image_url}
+                  {errors.price}
                 </p>
               ) : null}
             </div>
-          )}
 
-          {showPreview ? (
-            <div className="flex items-center gap-3 rounded-[6px] border border-border bg-surface-muted/40 p-2">
-              <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-[4px] border border-border bg-surface">
-                <Image
-                  src={imageUrl.trim()}
-                  alt="Pratinjau gambar produk"
-                  fill
-                  sizes="40px"
-                  className="object-cover"
-                />
+            <Input
+              id="product_stock"
+              name="stock"
+              type="number"
+              min={0}
+              label="Stok"
+              required
+              value={stock}
+              onChange={(event) => setStock(event.target.value)}
+              error={errors.stock}
+              placeholder="10"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-fg">
+                Gambar Produk
+                <span className="ml-0.5 text-danger" aria-hidden="true">
+                  *
+                </span>
+              </span>
+              <div role="group" aria-label="Metode input gambar" className="inline-flex gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={imageMode === "url"}
+                  onClick={() => setImageMode("url")}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none ${
+                    imageMode === "url"
+                      ? "border-accent bg-accent text-white"
+                      : "border-border bg-surface text-fg-muted hover:text-fg"
+                  }`}
+                >
+                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>URL Gambar</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={imageMode === "upload"}
+                  onClick={() => setImageMode("upload")}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none ${
+                    imageMode === "upload"
+                      ? "border-accent bg-accent text-white"
+                      : "border-border bg-surface text-fg-muted hover:text-fg"
+                  }`}
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Upload File</span>
+                </button>
               </div>
-              <span className="truncate text-xs text-fg-muted">{imageUrl.trim()}</span>
             </div>
-          ) : null}
-        </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="product_description" className="text-sm font-semibold text-fg">
-            Deskripsi
-          </label>
-          <textarea
-            id="product_description"
-            rows={3}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            aria-invalid={errors.description ? true : undefined}
-            className={`w-full rounded-[6px] border bg-surface px-3 py-2 text-sm text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
-              errors.description ? "border-danger" : "border-border"
-            }`}
-          />
-          {errors.description ? (
-            <p className="text-xs text-danger" role="alert">
-              {errors.description}
-            </p>
-          ) : null}
-        </div>
+            {imageMode === "url" ? (
+              <Input
+                id="product_image_url"
+                name="image_url"
+                type="url"
+                aria-label="URL Gambar"
+                required
+                value={imageUrl}
+                onChange={(event) => setImageUrl(event.target.value)}
+                error={errors.image_url}
+                placeholder="https://..."
+              />
+            ) : (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="product_image_file"
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[6px] border border-dashed px-4 py-4 text-center transition-colors duration-150 hover:bg-surface-muted/60 motion-reduce:transition-none ${
+                    errors.image_url ? "border-danger" : "border-border-strong"
+                  }`}
+                >
+                  <Upload className="h-5 w-5 text-fg-muted" aria-hidden="true" />
+                  <span className="text-xs font-semibold text-fg">
+                    {uploadingImage
+                      ? "Mengunggah gambar..."
+                      : uploadedFileName
+                        ? `File terpilih: ${uploadedFileName}`
+                        : "Pilih file gambar (JPG, PNG, WEBP, maks. 2 MB)"}
+                  </span>
+                  <input
+                    id="product_image_file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    disabled={uploadingImage}
+                    className="sr-only"
+                  />
+                </label>
+                {errors.image_url ? (
+                  <p className="text-xs text-danger" role="alert">
+                    {errors.image_url}
+                  </p>
+                ) : null}
+              </div>
+            )}
 
-        <div className="flex justify-end gap-2 border-t border-border pt-4">
-          <Button variant="secondary" onClick={onClose} disabled={submitting || uploadingImage}>
-            Batal
-          </Button>
-          <Button type="submit" disabled={submitting || uploadingImage}>
-            {submitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Simpan Produk"}
-          </Button>
-        </div>
-      </form>
+            {showPreview ? (
+              <div className="flex items-center gap-3 rounded-[6px] border border-border bg-surface-muted/40 p-2">
+                <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-[4px] border border-border bg-surface">
+                  <Image
+                    src={imageUrl.trim()}
+                    alt="Pratinjau gambar produk"
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                  />
+                </div>
+                <span className="truncate text-xs text-fg-muted">{imageUrl.trim()}</span>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="product_description" className="text-sm font-semibold text-fg">
+              Deskripsi
+              <span className="ml-0.5 text-danger" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <textarea
+              id="product_description"
+              rows={3}
+              required
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              aria-invalid={errors.description ? true : undefined}
+              className={`w-full rounded-[6px] border bg-surface px-3 py-2 text-sm text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+                errors.description ? "border-danger" : "border-border"
+              }`}
+            />
+            {errors.description ? (
+              <p className="text-xs text-danger" role="alert">
+                {errors.description}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-border pt-4">
+            <Button variant="secondary" onClick={onClose} disabled={submitting || uploadingImage}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={submitting || uploadingImage}>
+              {submitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Simpan Produk"}
+            </Button>
+          </div>
+        </form>
+      )}
     </Modal>
   );
 }

@@ -48,9 +48,13 @@ export function Modal({
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="fixed inset-0 bg-fg/35" aria-hidden="true" onClick={onClose} />
       <div
-        className={`relative z-10 w-full ${maxWidthClassName} rounded-[8px] border border-border bg-surface p-6`}
+        className="animate-fade-in fixed inset-0 bg-fg/35"
+        aria-hidden="true"
+        onClick={onClose}
+      />
+      <div
+        className={`animate-pop-in relative z-10 w-full ${maxWidthClassName} rounded-[8px] border border-border bg-surface p-6`}
       >
         <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
           <h2 id={titleId} className="text-base font-semibold text-fg">

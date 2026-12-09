@@ -50,14 +50,17 @@ describe("Cart persistence and motion flow", () => {
     const addLowStock = await screen.findByRole("button", {
       name: "Tambah Earphone Nirkabel Flex",
     });
+    expect(screen.getByText("Sisa 2")).toBeInTheDocument();
 
     await user.click(addLowStock);
 
+    expect(screen.getByText("Sisa 1")).toBeInTheDocument();
     const cartButton = screen.getByRole("button", { name: "Buka keranjang (1 item)" });
     expect(cartButton.querySelector(".animate-cart-bump")).toBeInTheDocument();
 
     await user.click(addLowStock);
 
+    expect(screen.getAllByText("Habis")).toHaveLength(2);
     expect(
       screen.getByRole("button", { name: "Batas stok Earphone Nirkabel Flex" }),
     ).toBeDisabled();

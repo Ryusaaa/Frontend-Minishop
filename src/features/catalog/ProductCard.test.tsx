@@ -22,12 +22,15 @@ describe("ProductCard", () => {
     expect(onAddToCart).toHaveBeenCalledWith(product);
   });
 
-  it("renders low stock badge and disables button when cart reaches stock", () => {
+  it("decrements displayed stock in real time as cartQuantity increases and disables at limit", () => {
     const lowStockProduct = mockProducts[1] as Product;
 
-    render(<ProductCard product={lowStockProduct} cartQuantity={2} />);
+    const { rerender } = render(<ProductCard product={lowStockProduct} cartQuantity={1} />);
+    expect(screen.getByText("Sisa 1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Tambah Earphone Nirkabel Flex/i })).toBeEnabled();
 
-    expect(screen.getByText("Sisa 2")).toBeInTheDocument();
+    rerender(<ProductCard product={lowStockProduct} cartQuantity={2} />);
+    expect(screen.getByText("Habis")).toBeInTheDocument();
     const button = screen.getByRole("button", { name: /Batas stok Earphone Nirkabel Flex/i });
     expect(button).toBeDisabled();
   });

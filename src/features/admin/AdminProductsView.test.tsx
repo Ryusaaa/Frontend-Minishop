@@ -2,11 +2,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AdminDashboardView } from "@/features/admin/AdminDashboardView";
 import { AdminProductsView } from "@/features/admin/AdminProductsView";
 import { mockCategories, mockOrder, mockProducts } from "@/test/fixtures";
-import { resetNavigationMock } from "@/test/navigation";
+import { navigationState, resetNavigationMock } from "@/test/navigation";
 
 const BASE = "http://localhost:8000/api";
 
@@ -61,6 +61,9 @@ const server = setupServer(
 );
 
 beforeAll(() => server.listen());
+beforeEach(() => {
+  resetNavigationMock("/admin");
+});
 afterEach(() => {
   server.resetHandlers();
   resetNavigationMock("/admin");
@@ -89,8 +92,10 @@ describe("AdminProductsView", () => {
     expect(await screen.findByRole("heading", { name: "Belum ada produk" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Order" }));
+    expect(navigationState.replace).toHaveBeenCalledWith("/admin?tab=orders", { scroll: false });
+    resetNavigationMock("/admin", "tab=orders");
+    render(<AdminDashboardView />);
     expect(await screen.findByText("ORD-20261209-AB12CD")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Produk" }));
   });
 
   it("formats price as Rupiah, supports image file upload, and surfaces 422 errors", async () => {
@@ -100,7 +105,7 @@ describe("AdminProductsView", () => {
     expect(await screen.findByText("Headphone Nirkabel Studio")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Tambah Produk" }));
-    await user.selectOptions(screen.getByLabelText("Kategori"), "");
+    await user.selectOptions(screen.getByLabelText(/Kategori/i), "");
     await user.click(screen.getByRole("button", { name: "Simpan Produk" }));
 
     expect(screen.getByText("Pilih kategori produk.")).toBeInTheDocument();
@@ -110,15 +115,15 @@ describe("AdminProductsView", () => {
     expect(screen.getByText("Stok harus berupa bilangan bulat minimal 0.")).toBeInTheDocument();
     expect(screen.getByText("Masukkan URL gambar yang valid.")).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText("Kategori"), "1");
-    await user.type(screen.getByLabelText("Nama Produk"), "Monitor Baru");
+    await user.selectOptions(screen.getByLabelText(/Kategori/i), "1");
+    await user.type(screen.getByLabelText(/Nama Produk/i), "Monitor Baru");
 
-    const priceInput = screen.getByLabelText("Harga (Rupiah)");
+    const priceInput = screen.getByLabelText(/Harga \(Rupiah\)/i);
     await user.type(priceInput, "2500000");
     expect(priceInput).toHaveValue("2.500.000");
 
-    await user.type(screen.getByLabelText("Stok"), "6");
-    await user.type(screen.getByLabelText("Deskripsi"), "Monitor tajam");
+    await user.type(screen.getByLabelText(/Stok/i), "6");
+    await user.type(screen.getByLabelText(/Deskripsi/i), "Monitor tajam");
 
     await user.click(screen.getByRole("button", { name: "Upload File" }));
     const badFile = new File(["bad"], "doc.pdf", { type: "application/pdf" });
@@ -158,6 +163,8 @@ describe("AdminProductsView", () => {
 
     server.resetHandlers();
     await user.click(screen.getByRole("button", { name: "Simpan Produk" }));
+    expect(await screen.findByText("Produk berhasil ditambahkan")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Tutup" }));
     expect(await screen.findByText("Monitor Baru")).toBeInTheDocument();
   });
 
@@ -168,12 +175,14 @@ describe("AdminProductsView", () => {
     await screen.findByText("Headphone Nirkabel Studio");
 
     await user.click(screen.getByRole("button", { name: "Edit Headphone Nirkabel Studio" }));
-    expect(screen.getByLabelText("Harga (Rupiah)")).toHaveValue("1.450.000");
+    expect(screen.getByLabelText(/Harga \(Rupiah\)/i)).toHaveValue("1.450.000");
 
-    const nameInput = screen.getByLabelText("Nama Produk");
+    const nameInput = screen.getByLabelText(/Nama Produk/i);
     await user.clear(nameInput);
     await user.type(nameInput, "Headphone Studio Pro");
     await user.click(screen.getByRole("button", { name: "Simpan Perubahan" }));
+    expect(await screen.findByText("Perubahan produk berhasil disimpan")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Tutup" }));
 
     expect(await screen.findByText("Headphone Studio Pro")).toBeInTheDocument();
 

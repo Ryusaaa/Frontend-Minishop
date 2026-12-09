@@ -47,10 +47,10 @@ body {
     transform: scale(1);
   }
   35% {
-    transform: scale(1.12);
+    transform: scale(1.14);
   }
   70% {
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
   100% {
     transform: scale(1);
@@ -72,6 +72,70 @@ body {
   }
 }
 
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .animate-cart-bump {
   animation: cart-bump 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -80,9 +144,42 @@ body {
   animation: fly-to-cart 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.animate-fade-up {
+  animation: fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease-out both;
+}
+
+.animate-pop-in {
+  animation: pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-in {
+  animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-draw-check {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: draw-check 320ms 120ms ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-cart-bump,
-  .animate-fly-to-cart {
+  .animate-fly-to-cart,
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-pop-in,
+  .animate-slide-in-right,
+  .animate-toast-in,
+  .animate-draw-check {
     animation: none;
+    stroke-dashoffset: 0;
   }
 }

@@ -205,13 +205,18 @@ export function CatalogView({ getCartQuantity, onAddToCart }: CatalogViewProps) 
           />
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard
+            {products.map((product, index) => (
+              <div
                 key={product.id}
-                product={product}
-                cartQuantity={resolvedGetCartQuantity ? resolvedGetCartQuantity(product.id) : 0}
-                onAddToCart={onAddToCart}
-              />
+                className="animate-fade-up flex flex-col"
+                style={{ animationDelay: `${Math.min(index * 45, 320)}ms` }}
+              >
+                <ProductCard
+                  product={product}
+                  cartQuantity={resolvedGetCartQuantity ? resolvedGetCartQuantity(product.id) : 0}
+                  onAddToCart={onAddToCart}
+                />
+              </div>
             ))}
           </div>
         )}

@@ -3,11 +3,11 @@
 ## Tools AI yang Dipakai
 
 - **Google Antigravity** (AI coding assistant)
-- **Model**: Gemini 4 Hydrogen (High)
+- **Model**: Gemini 4 Hydrogen (High) dan Claude Opus 5.5 (Medium)
 
 ## Contoh Prompt Nyata untuk Bagian Krusial
 
-### 1. Arsitektur State Cart & API Client (kutipan bagian 6.3 Arsitektur)
+### 1. Logic Kalkulasi Cart, Hydration Safety, & Arsitektur State (kutipan bagian 6.3 Arsitektur)
 
 > - `src/app` (route), `src/components/ui` (Button, Input, Chip, Badge, Modal, Drawer, Skeleton, EmptyState, QuantityStepper), `src/features/{catalog,cart,checkout,admin}`, `src/lib` (API client bertipe, format rupiah), `src/hooks` (useDebounce, useCart).
 > - API client tunggal bertipe dengan penanganan error terpusat (`ApiError` membawa pesan dan error validasi per field).
@@ -26,11 +26,12 @@
 ### Bagian yang Dibantu AI
 
 - Scaffolding Next.js App Router, konfigurasi TypeScript strict (`noUncheckedIndexedAccess`), ESLint, Prettier, Tailwind v4 design tokens, Vitest + MSW, dan GitHub Actions CI.
-- Implementasi komponen UI aksesibel, API client bertipe (`ApiError`), `cartReducer` murni + `CartContext` aman hydration, halaman katalog, detail produk, checkout, serta panel admin produk dan order.
-- Penulisan unit test, component test, dan flow test dengan MSW.
+- Pembuatan komponen UI aksesibel dengan penanda wajib `*`, pemisahan layout navbar storefront (`SiteHeader`) dan sidebar admin (`AdminShell`), API client bertipe (`ApiError` & upload gambar multipart), `cartReducer` murni + `CartContext` aman hydration dengan motion particle terbang ke keranjang, serta pengurangan stok real-time di sisi user.
+- Implementasi halaman katalog, detail produk, checkout dengan animasi konfirmasi, dan panel admin produk (input harga berformat Rupiah, upload file/URL gambar, animasi ceklis berhasil) serta order.
+- Penulisan unit test, component test, dan flow test menggunakan Vitest, React Testing Library, dan MSW.
 
 ### Bagian yang Ditinjau Manual
 
-- Pemeriksaan langsung alur tampilan di browser serta sinkronisasi URL pada search dan filter kategori.
-- Verifikasi hydration `localStorage` keranjang, perilaku batas stok saat tambah berulang, serta error stok 422 pada checkout.
-- Pemeriksaan seluruh quality gate (`eslint --max-warnings 0`, `prettier --check`, `tsc --noEmit`, `vitest run --coverage`, `next build`) serta pemastian kode bebas komentar.
+- Pemeriksaan visual pemisahan navbar user dan sidebar admin serta tombol pindah halaman langsung di browser.
+- Verifikasi hydration `localStorage` keranjang, pengurangan stok real-time saat tambah ke keranjang hingga batas stok, animasi motion dan ceklis berhasil, pemformatan harga Rupiah, serta upload file gambar end-to-end ke backend.
+- Pemeriksaan seluruh quality gate (`eslint --max-warnings 0`, `prettier --check`, `tsc --noEmit`, `vitest run --coverage`, `next build`), kesesuaian dokumentasi dengan study case PDF, dan pemindaian kode bebas komentar.

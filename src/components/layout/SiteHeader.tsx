@@ -1,24 +1,19 @@
 "use client";
 
-import { LayoutDashboard, ShoppingBag, Store } from "lucide-react";
+import { LayoutDashboard, ShoppingBag } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useOptionalCart } from "@/hooks/useCart";
 
 export interface SiteHeaderProps {
   itemCount?: number;
   onOpenCart?: () => void;
-  pathname?: string;
 }
 
-export function SiteHeader({ itemCount, onOpenCart, pathname }: SiteHeaderProps) {
-  const detectedPathname = usePathname();
-  const currentPathname = pathname ?? detectedPathname;
+export function SiteHeader({ itemCount, onOpenCart }: SiteHeaderProps) {
   const cart = useOptionalCart();
   const resolvedCount = itemCount ?? cart?.itemCount ?? 0;
   const bumpKey = cart?.bumpKey ?? 0;
   const handleOpenCart = onOpenCart ?? cart?.openDrawer;
-  const isAdminPage = Boolean(currentPathname?.startsWith("/admin"));
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface">
@@ -30,42 +25,23 @@ export function SiteHeader({ itemCount, onOpenCart, pathname }: SiteHeaderProps)
           >
             MiniShop
           </Link>
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-4 text-sm sm:flex">
+          <nav aria-label="Navigasi toko" className="hidden items-center gap-4 text-sm sm:flex">
             <Link
               href="/"
-              className={`transition-colors duration-150 motion-reduce:transition-none ${
-                currentPathname === "/" ? "font-semibold text-fg" : "text-fg-muted hover:text-fg"
-              }`}
+              className="font-semibold text-fg transition-colors duration-150 hover:text-accent motion-reduce:transition-none"
             >
               Katalog
-            </Link>
-            <Link
-              href="/admin"
-              className={`transition-colors duration-150 motion-reduce:transition-none ${
-                isAdminPage ? "font-semibold text-fg" : "text-fg-muted hover:text-fg"
-              }`}
-            >
-              Admin
             </Link>
           </nav>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
-            href={isAdminPage ? "/" : "/admin"}
-            className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm font-semibold text-fg transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+            href="/admin"
+            className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm font-semibold text-fg transition-all duration-150 hover:border-border-strong hover:bg-surface-muted active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none motion-reduce:transition-none"
           >
-            {isAdminPage ? (
-              <>
-                <Store className="h-4 w-4 text-fg-muted" aria-hidden="true" />
-                <span>Lihat Katalog</span>
-              </>
-            ) : (
-              <>
-                <LayoutDashboard className="h-4 w-4 text-fg-muted" aria-hidden="true" />
-                <span>Halaman Admin</span>
-              </>
-            )}
+            <LayoutDashboard className="h-4 w-4 text-fg-muted" aria-hidden="true" />
+            <span>Halaman Admin</span>
           </Link>
 
           <button
@@ -73,7 +49,7 @@ export function SiteHeader({ itemCount, onOpenCart, pathname }: SiteHeaderProps)
             data-cart-target="true"
             onClick={handleOpenCart}
             aria-label={`Buka keranjang (${resolvedCount} item)`}
-            className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm font-semibold text-fg transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+            className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm font-semibold text-fg transition-all duration-150 hover:border-border-strong hover:bg-surface-muted active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none motion-reduce:transition-none"
           >
             <ShoppingBag className="h-4 w-4 text-fg-muted" aria-hidden="true" />
             <span className="hidden sm:inline">Keranjang</span>

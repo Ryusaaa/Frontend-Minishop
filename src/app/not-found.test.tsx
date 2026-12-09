@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import NotFoundPage from "@/app/not-found";
 import HomePage from "@/app/page";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AdminShell } from "@/components/layout/AdminShell";
 import { resetNavigationMock } from "@/test/navigation";
 
 describe("App shell pages", () => {
@@ -12,16 +12,28 @@ describe("App shell pages", () => {
     expect(screen.getByRole("link", { name: "Kembali ke katalog" })).toHaveAttribute("href", "/");
   });
 
-  it("renders HomePage header with dedicated Halaman Admin button", () => {
+  it("renders storefront header with Katalog and dedicated Halaman Admin button without Admin nav link", () => {
     render(<HomePage />);
     expect(screen.getByRole("link", { name: "MiniShop" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Katalog" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Halaman Admin" })).toHaveAttribute("href", "/admin");
+    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Katalog Produk" })).toBeInTheDocument();
   });
 
-  it("renders Lihat Katalog button in header when on admin page", () => {
-    resetNavigationMock("/admin");
-    render(<SiteHeader />);
-    expect(screen.getByRole("link", { name: "Lihat Katalog" })).toHaveAttribute("href", "/");
+  it("renders dedicated AdminShell sidebar with Produk, Order, and Kembali ke Toko", () => {
+    resetNavigationMock("/admin", "tab=orders");
+    render(
+      <AdminShell>
+        <div>Konten Admin</div>
+      </AdminShell>,
+    );
+    expect(screen.getAllByRole("link", { name: "Produk" })[0]).toHaveAttribute("href", "/admin");
+    expect(screen.getAllByRole("link", { name: "Order" })[0]).toHaveAttribute(
+      "href",
+      "/admin?tab=orders",
+    );
+    expect(screen.getByRole("link", { name: "Kembali ke Toko" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("button", { name: /Buka keranjang/i })).not.toBeInTheDocument();
   });
 });

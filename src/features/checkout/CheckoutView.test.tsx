@@ -79,8 +79,8 @@ describe("CheckoutView", () => {
       </CartProvider>,
     );
 
-    await user.type(screen.getByLabelText("Nama Lengkap"), "Budi Santoso");
-    await user.type(screen.getByLabelText("Alamat Email"), "budi@example.com");
+    await user.type(screen.getByLabelText(/Nama Lengkap/i), "Budi Santoso");
+    await user.type(screen.getByLabelText(/Alamat Email/i), "budi@example.com");
     await user.click(screen.getByRole("button", { name: "Buat Pesanan" }));
 
     expect(await screen.findByRole("heading", { name: "Order berhasil" })).toBeInTheDocument();
@@ -124,8 +124,8 @@ describe("CheckoutView", () => {
       </CartProvider>,
     );
 
-    await user.type(screen.getByLabelText("Nama Lengkap"), "Budi Santoso");
-    await user.type(screen.getByLabelText("Alamat Email"), "budi@example.com");
+    await user.type(screen.getByLabelText(/Nama Lengkap/i), "Budi Santoso");
+    await user.type(screen.getByLabelText(/Alamat Email/i), "budi@example.com");
     await user.click(screen.getByRole("button", { name: "Buat Pesanan" }));
 
     await waitFor(() => {
