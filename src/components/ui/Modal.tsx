@@ -1,7 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export interface ModalProps {
   open: boolean;
@@ -11,6 +12,10 @@ export interface ModalProps {
   children: ReactNode;
   maxWidthClassName?: string;
   paddedBody?: boolean;
+}
+
+function emptySubscribe() {
+  return () => {};
 }
 
 export function Modal({
@@ -23,6 +28,11 @@ export function Modal({
   paddedBody = true,
 }: ModalProps) {
   const titleId = useId();
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (!open) {
@@ -45,24 +55,24 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  if (!open) {
+  if (!open || !isClient) {
     return null;
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
       <div
-        className="animate-fade-in fixed inset-0 bg-fg/40 backdrop-blur-[2px]"
+        className="animate-fade-in fixed inset-0 bg-fg/45 backdrop-blur-sm"
         aria-hidden="true"
         onClick={onClose}
       />
       <div
-        className={`animate-pop-in relative z-10 flex max-h-[92vh] w-full flex-col sm:max-h-[calc(100vh-2rem)] ${maxWidthClassName} rounded-t-[12px] border border-border bg-surface shadow-xl sm:rounded-[10px]`}
+        className={`animate-pop-in relative z-10 flex max-h-[calc(100vh-2rem)] w-full flex-col sm:max-h-[calc(100vh-3rem)] ${maxWidthClassName} rounded-[10px] border border-border bg-surface shadow-2xl`}
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
           <div className="min-w-0">
@@ -86,6 +96,7 @@ export function Modal({
           <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

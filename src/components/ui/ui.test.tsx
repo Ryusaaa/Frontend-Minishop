@@ -105,7 +105,10 @@ describe("UI primitives", () => {
       </div>,
     );
 
-    expect(screen.getAllByRole("dialog")).toHaveLength(2);
+    const dialogs = screen.getAllByRole("dialog");
+    expect(dialogs).toHaveLength(2);
+    expect(dialogs[0]?.parentElement).toBe(document.body);
+    expect(dialogs[0]).toHaveClass("fixed", "inset-0", "flex", "items-center", "justify-center");
     await user.keyboard("{Escape}");
     expect(onCloseModal).toHaveBeenCalledTimes(1);
     expect(onCloseDrawer).toHaveBeenCalledTimes(1);
